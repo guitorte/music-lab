@@ -37,3 +37,16 @@ if __name__=='__main__':
     x,fs=sf.read(sys.argv[1]); y,(g1,g2)=tratar(x)
     sf.write(sys.argv[2],y.astype(np.float32),fs,subtype='FLOAT')
     print('redução média na cauda: 2,5–5k %.1f dB | >5k %.1f dB'%(g1.mean(),g2.mean()))
+
+def casar_timbre(nova,ref,fs=48000,lim=6.0,ntaps=4097,max_boost=3.0,sem_reforco_acima=3500):
+    """EQ de fase linear que dá à bateria nova a curva média (1/3 de oitava) da bateria de referência; ±lim dB."""
+    f,Pn=signal.welch(nova.mean(1),fs,nperseg=16384); _,Pr=signal.welch(ref.mean(1),fs,nperseg=16384)
+    cs=20*2**(np.arange(0,30)/3); cs=cs[cs<20000]; d=[]
+    for c in cs:
+        m=(f>=c/2**(1/6))&(f<c*2**(1/6)); d.append(10*np.log10((Pr[m].mean()+1e-20)/(Pn[m].mean()+1e-20)))
+    d=np.array(d); d-=np.median(d[(cs>200)&(cs<5000)])               # só a forma (o nível vem depois)
+    d=np.convolve(np.pad(d,1,mode='edge'),np.ones(3)/3,'valid'); d=np.clip(d,-lim,max_boost)
+    d[cs>sem_reforco_acima]=np.minimum(d[cs>sem_reforco_acima],0)   # não devolver o brilho que tiramos dos pratos
+    ff=np.r_[0,cs,fs/2]; gg=10**(np.r_[d[0],d,d[-1]]/20)
+    h=signal.firwin2(ntaps,ff/(fs/2),gg); y=signal.fftconvolve(nova,h[:,None],'same',axes=0)
+    return y,dict(zip(np.round(cs).astype(int),np.round(d,1)))
