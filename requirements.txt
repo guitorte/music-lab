@@ -7,4 +7,5 @@ numba
 mido
 pretty_midi
 faster-whisper
+soxr
 # sistema: ffmpeg, fluidsynth, fluid-soundfont-gm

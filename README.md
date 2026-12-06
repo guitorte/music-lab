@@ -24,9 +24,11 @@ Um estúdio feito de método: pegar músicas geradas por IA a partir das letras 
 
 ```
 lib/dsp.py             EQ, envelopes, transient shaper, estágio rápido, limiter true-peak
+lib/sfz.py             sampler SFZ mínimo (zonas, velocity, round robin, release, pedal)
 lib/metrics.py         true peak pós-codec, punch, acentos por semicolcheia, camadas, equilíbrio de stems
 tools/master.py        cadeia de masterização padrão (CLI)
 tools/groove_report.py raio-x de groove/mix de uma pasta de stems vs a referência ao vivo
+tools/render_sfz.py    .mid → instrumentos SFZ (amostras reais) com A/B contra o GM; sampler em lib/sfz.py
 tools/arrange/         reescrita de arranjo em MIDI (rw1–rw7, primeira versão, parâmetros por música)
 skills/                skill "mastering-ai-tracks" (instruções compactas para uma sessão de IA)
 arquivo/               scripts originais das sessões, como foram rodados (caminhos fixos)

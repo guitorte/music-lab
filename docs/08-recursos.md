@@ -51,7 +51,7 @@ O Demucs foi arquivado em jan./2025; os RoFormers são o caminho atual.
 | Recurso | O que é | Link |
 |---|---|---|
 | ✅ VCSL / VSCO-2 (CC0) | Percussão, sax, metais e cordas | https://github.com/sgossner/VCSL · https://github.com/sgossner/VSCO-2-CE |
-| ✅ sfzinstruments | Rhodes (jRhodes3d) e baixo (Growlybass), entre outros | https://github.com/sfzinstruments |
+| ✅ sfzinstruments | Rhodes (jRhodes3d) e baixo (Growlybass; soa uma oitava abaixo da tecla → `--transpose 12`), entre outros. Tocados por `tools/render_sfz.py` | https://github.com/sfzinstruments |
 | ✅ Cavaquinho (Decent Samples) | Gratuito: 3 variações por nota, gravado com captador + microfone de fita | https://www.decentsamples.com/product/cavaquinho/ |
 | ConvertWithMoss | Converte bibliotecas do Kontakt versão completa (Muletone, Urutu…) para SFZ e outros formatos | https://www.kvraudio.com/forum/viewtopic.php?p=8751111 |
 | MIDI-DDSP | Síntese neural de 13 instrumentos; num teste de audição, mais realista que um sampler profissional | https://arxiv.org/abs/2112.09312 |

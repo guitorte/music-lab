@@ -20,4 +20,5 @@ Como foram rodados, com caminhos fixos do ambiente da sessão. Servem de registr
 | `rf*` | análise da referência ao vivo |
 | `ai*`, `lay*`, `tim1` | faixa IA vs referência: equilíbrio, camadas, timbres |
 | `rw*` | reescrita de arranjo (cópias limpas em `tools/arrange/`) |
+| `sfz1` (`scripts-sessao-2026-12/`) | demo de 8 compassos para testar o render SFZ (dez. 2026) |
 | outros (`an*`, `g*`, `l*`, `n*`, `p*`, `r*`, `s*`, `t*`) | análises e tentativas intermediárias |

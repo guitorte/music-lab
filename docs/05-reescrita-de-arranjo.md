@@ -46,9 +46,25 @@ O autor achou a v1 "muito flat": o pré-refrão não muda nada e o refrão entra
 
 Mais: estrutura tirada do SRT do autor; breques nos pontos onde a letra quebra a linha (tempos de palavra pelo whisper); solo de sax com a melodia do refrão 1 (pyin) no instrumental; encerramento com convenção e acorde final; **automação da voz por seção**.
 
+## Render com amostras reais: `tools/render_sfz.py` (06/12/2026)
+
+O mesmo `.mid`, tocado por instrumentos **SFZ** (amostras gravadas) em vez do GM. O sampler é `lib/sfz.py`: a ideia do Kontakt (zona = amostra × faixa de teclas × faixa de velocity, round robin, release, pedal) em Python puro, com o subconjunto de opcodes que as bibliotecas livres usam.
+
+```bash
+python tools/render_sfz.py musica.mid --map epiano=.../jRhodes3d-st-no-xfade.sfz \
+    --map baixo=.../growlybass_clean.sfz --transpose baixo=12 --map shaker=shaker_vcsl.sfz --match-gm --gm --lufs -18 --out out/x
+```
+
+- Trilha sem `--map` continua no GM, então nada some da mix.
+- `--match-gm` dá a cada parte SFZ o loudness que ela tinha no GM: no A/B só o timbre muda, e o equilíbrio do arranjo fica o mesmo.
+- `--gm` entrega as duas mixes com o mesmo loudness (A/B justo).
+- Teste (demo de 8 compassos, `arquivo/scripts-sessao-2026-12/sfz1_demo_pagode.py`): Rhodes com desvio de +1 cent (+11 na pior nota), baixo +1 cent depois do `--transpose`, render de 23 s em ~3 s. O shaker VCSL ficou mais perto da grade que o GM (+6 ms contra +15 ms de mediana), graças ao `offset` gerado a partir do ataque de cada tomada.
+- Mapas SFZ para bibliotecas que só têm WAV (VCSL): gerar o `.sfz` com `key`, `lorand`/`hirand` por tomada e `offset` no ataque medido (ver o script de sessão).
+- Kontakt em si não roda aqui (Windows/macOS, com interface). Bibliotecas Kontakt sem trava podem ser convertidas para SFZ com o ConvertWithMoss (`08-recursos.md`).
+
 ## Próximos passos naturais
 
 1. Detectar seções e *stops* automaticamente.
-2. Trocar os timbres GM por samples reais (o caminho do shaker VCSL em raio-x funcionou; ver `06-transcricao-midi.md`).
+2. Trocar os timbres GM por samples reais: ferramenta pronta (`tools/render_sfz.py`, acima); falta rodar no arranjo v2 de "Mente" e achar SFZ livres de cavaco, violão de náilon, cordas e percussão de pagode.
 3. Derivar o molde de acentos de outras referências (outros gêneros), em vez de um molde fixo de pagode.
 4. Exportar cada parte em WAV para montagem externa.
