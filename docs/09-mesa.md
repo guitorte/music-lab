@@ -22,7 +22,9 @@ Uma etapa intermediária entre "Claude manda a versão" e "o autor descreve o aj
 
 - Prateleiras, lado e ganho: o mesmo sinal passado pelo navegador (OfflineAudioContext do Chrome) e pelo `aplicar_mesa.py` difere 104,8 dB abaixo do sinal, ou seja, é igual na prática.
 - Regiões: rampas de 20 ms no render; na prévia, `setTargetAtTime` com 15 ms.
-- A prévia **não** tem o master. Ela tem só uma proteção contra estouro (compressor 20:1 em −1 dBFS), por isso o brilho final e o volume alto só valem no render.
+- A prévia **não** tem o master. Ela tem 6 dB de folga e uma proteção contra estouro (compressor 20:1 em −1 dBFS), por isso o brilho final e o volume alto só valem no render.
+- Estalos na prévia (06/12): a referência igualada ao volume da mix subia +3,8 dB e passava de +2,2 dBFS. A proteção, com ataque de 2 ms, deixava escapar o começo dos picos, que estalavam na saída. Correção: 6 dB de folga para tudo e um teto para a referência igualada (pico ≤ −1 dBFS na saída). Depois disso, o pico máximo medido foi −4,3 dBFS.
+- O instrumental original tem alguns estalos curtos (1–2 ms) na bateria original: perto de 0:06,9, 1:00,5, 1:59,2, 2:02,0 e 2:03,4 no tempo do arquivo dele (+1,65 s na mesa). Eles ficam 10 a 13 dB abaixo da música e não aparecem na v3, que usa a bateria nova.
 - No celular a mesa abre a 32 kHz para caber na memória (cerca de 33 MB por faixa decodificada). O equilíbrio e o volume são os mesmos; acima de 16 kHz a prévia não mostra.
 - A referência fica no mesmo volume da mix por uma estimativa de RMS que trata as faixas como independentes. Acerta melhor quando a referência e a mix têm o mesmo tipo de material.
 - Os ajustes ficam guardados no navegador do autor (`localStorage`, por sessão), sem garantia de durar. O que vale é o texto colado no chat.
