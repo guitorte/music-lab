@@ -9,7 +9,7 @@
 
 ## Antes de trabalhar
 
-- Leia `docs/00-visao.md` (o objetivo) e o documento da etapa: master → `02`, edição → `03`, groove/mix → `04`, arranjo → `05`, MIDI → `06`.
+- Leia `docs/00-visao.md` (o objetivo) e o documento da etapa: master → `02`, edição → `03`, groove/mix → `04`, arranjo → `05`, MIDI → `06`, ajustes vindos da mesa de rascunho → `09`.
 - Use `lib/` e `tools/` em vez de reescrever a cadeia. Se precisar mudar a cadeia, mude em `tools/master.py` e documente em `docs/02-masterizacao.md`.
 
 ## Padrões de entrega
