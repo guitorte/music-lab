@@ -26,6 +26,7 @@ Uma etapa intermediária entre "Claude manda a versão" e "o autor descreve o aj
 - Estalos na prévia (06/12): a referência igualada ao volume da mix subia +3,8 dB e passava de +2,2 dBFS. A proteção, com ataque de 2 ms, deixava escapar o começo dos picos, que estalavam na saída. Correção: 6 dB de folga para tudo e um teto para a referência igualada (pico ≤ −1 dBFS na saída). Depois disso, o pico máximo medido foi −4,3 dBFS.
 - O instrumental original tem alguns estalos curtos (1–2 ms) na bateria original: perto de 0:06,9, 1:00,5, 1:59,2, 2:02,0 e 2:03,4 no tempo do arquivo dele (+1,65 s na mesa). Eles ficam 10 a 13 dB abaixo da música e não aparecem na v3, que usa a bateria nova.
 - No celular a mesa abre a 32 kHz para caber na memória (cerca de 33 MB por faixa decodificada). O equilíbrio e o volume são os mesmos; acima de 16 kHz a prévia não mostra.
+- Modo referência (06/12): com "Ouvir referência" ligado, os faders não mudam o que se ouve. Antes disso, o volume da referência ainda acompanhava os faders, e o autor achou que a mesa não respondia. Correções: uma faixa laranja avisando "você está ouvindo a referência"; tocar em qualquer canal volta para a mix e avisa; o ganho da referência fica fixo desde o momento em que ela é ligada.
 - A referência fica no mesmo volume da mix por uma estimativa de RMS que trata as faixas como independentes. Acerta melhor quando a referência e a mix têm o mesmo tipo de material.
 - Os ajustes ficam guardados no navegador do autor (`localStorage`, por sessão), sem garantia de durar. O que vale é o texto colado no chat.
 
