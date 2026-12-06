@@ -20,7 +20,8 @@ Base teórica: os livros do projeto, **Bob Katz** (*Mastering Audio*) e **Bobby 
 1. **HPF 25–28 Hz.**
 2. **Graves mono:** M/S com o side passando por um HPF de 100–110 Hz; side +1,5 dB acima de 1 kHz para abrir.
 3. **Transient shaper no surdo/bumbo (45–120 Hz):** ataque +1,5, cauda −2,5 dB. Aperta o grave sem tirar o golpe.
-4. **EQ tonal:** 63 Hz −1 a −2 (acúmulo típico das mixes do Suno), 315 Hz −1, 1,2 kHz +1, presença 2,5 kHz +1,5 a +2, prateleira de 9 kHz +1,5 a +2.
+4. **EQ tonal:** 63 Hz −1 a −2 (acúmulo típico das mixes do Suno), 315 Hz −1, 1,2 kHz +1, presença 2,5 kHz +1,5 a +2 (`--presence`, padrão 2), prateleira de 9 kHz +1,5 a +2.
+   - *Exceção:* se o índice de voz subir mais de ~1 dB, baixe `--presence` (em "Devendo": 2 → +2,2 dB no índice; 0 → +1,1).
    - *Exceção:* se o 63 Hz é o surdo que carrega o groove (pagode), não corte (`--lowcut-63 0`).
 5. **De-harsh dinâmico** em 2,5–5 kHz e 6–12 kHz. Só reduz quando a banda passa da referência de 500–2000 Hz acima do seu p94; máximo de 3 dB.
 6. **Snap de percussão:** shaper em 2–8 kHz, ataque +1,5.
@@ -58,3 +59,4 @@ Base teórica: os livros do projeto, **Bob Katz** (*Mastering Audio*) e **Bobby 
 - **Sopro estridente na intro de "Mente":** presença +3 dB, compressão paralela e snap empurravam o metal para o limiter. A fonte já tinha o metal até +40 cents desafinado. Correção: cadeia suave só na intro e intro 2,5 dB abaixo; o limiter passou a agir só em 4% da intro.
 - **Compressão paralela levantando *ghost notes*** foi na direção errada: na banda real os ghosts são muito suaves (−30 dB).
 - **Teto −1 dBTP** estourava depois do AAC 128k (+0,52 dBTP). Daí o padrão −2.
+- **Metal de verdade passa mais pelo codec.** Em "Devendo" (triângulo, pandeirola e prato amostrados), com teto −2 no WAV o Opus 160 chegou a −0,95 dBTP, e o passa-baixa de 16,5 kHz quase não ajudou. Teto −3 + alvo −13 LUFS (o limiter ficou em p99 2,6 dB; a −12,5 passava de 3). Com amostras reais de percussão metálica, comece em −3.

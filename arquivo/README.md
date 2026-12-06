@@ -22,4 +22,5 @@ Como foram rodados, com caminhos fixos do ambiente da sessão. Servem de registr
 | `rw*` | reescrita de arranjo (cópias limpas em `tools/arrange/`) |
 | `sfz1` (`scripts-sessao-2026-12/`) | demo de 8 compassos para testar o render SFZ (dez. 2026) |
 | `sfz2`, `sfz3` (`scripts-sessao-2026-12/`) | forró "Devendo": mapas SFZ gerados da VCSL e o comando completo do render/A-B |
+| `sfz4` (`scripts-sessao-2026-12/`) | forró "Devendo": mix da voz sobre a banda SFZ (master com `tools/master.py`, comando em `docs/faixas.md`) |
 | outros (`an*`, `g*`, `l*`, `n*`, `p*`, `r*`, `s*`, `t*`) | análises e tentativas intermediárias |
