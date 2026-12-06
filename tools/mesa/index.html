@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa de rascunho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bancada de estúdio, direta, sem enfeite — quem usa está com o fone no ouvido.
+   IDEA: um console de mixagem de alumínio: canais em fila, serigrafia condensada, um único laranja de sinal.
+   PICTURE: a própria mesa — linha do tempo com a forma de onda no topo, canais logo abaixo.
+   COLOUR and TYPE: alumínio claro / grafite à noite, tinta preta, laranja #ff5b14 só no que está ativo; Archivo larga nos números, condensada nas etiquetas.
+   LAYOUT: transporte fixo no topo, linha do tempo larga, canais em grade que vira coluna no celular, ajustes para copiar no fim. */
+:root{color-scheme:light dark;--bg:light-dark(#e6e5e0,#17181a);--panel:light-dark(#f3f2ee,#222427);--ink:light-dark(#141518,#ecebe6);--mute:light-dark(#6b6d72,#9a9ca1);--line:light-dark(#c9c8c2,#34373b);--sig:#ff5b14;--sig2:light-dark(#c74100,#ff8a52);--voz:#ff5b14;--bateria:#d9a400;--grave:#3d7be0;--harmonia:#8c8f96}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-stretch:75%;font-weight:800;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;font-stretch:80%;font-weight:650}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.num{font-variant-numeric:tabular-nums;font-stretch:110%;white-space:nowrap}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:18px max(4vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,6vw,48px)}.top .sub{font-stretch:85%;font-size:17px}
+.open{display:flex;gap:8px;flex-wrap:wrap}
+.open label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px dashed var(--line);border-radius:8px;cursor:pointer;font-stretch:80%;font-weight:650}
+.open input{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<header class="top">
+  <div><h1>Mesa de rascunho</h1><div class="sub" id="titulo">Carregando sessão…</div></div>
+  <div class="open">
+    <label>Abrir stems<input type="file" id="abrir" accept="audio/*,.json" multiple></label>
+    <label>Abrir referência<input type="file" id="abrirRef" accept="audio/*"></label>
+  </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line);padding:8px max(4vw,14px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#play{min-width:96px;background:var(--sig);color:#fff;border-color:var(--sig)}
+.time{font-size:22px;font-weight:700;margin-inline:6px}
+.meter{flex:1 1 220px;display:grid;gap:4px}
+.m{position:relative;height:10px;background:var(--panel);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.m i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}.m b{position:absolute;top:0;bottom:0;width:2px;background:var(--sig);left:0}
+.mrow{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.ab select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;max-width:190px}
+</style>
+<div class="bar" role="toolbar" aria-label="Transporte">
+  <button id="play" disabled>Tocar</button>
+  <span class="time num" id="tempo">0:00.0</span>
+  <button id="loop" aria-pressed="false" title="Repetir o trecho A–B">Loop</button>
+  <button id="marcaA">A</button><button id="marcaB">B</button>
+  <span class="ab"><button id="refBtn" aria-pressed="false" title="Ouvir a referência no mesmo volume">Ouvir referência</button>
+  <select id="refSel" aria-label="Referência"></select></span>
+  <div class="meter" aria-live="off">
+    <div class="m" title="volume (RMS) e pico"><i id="mRms"></i><b id="mPk"></b></div>
+    <div class="mrow"><span id="mTxt" class="num">— dBFS</span><span id="vozBanda" class="num">voz − banda: —</span></div>
+  </div>
+</div>
+
+<style>
+.tl{padding:14px max(4vw,14px) 6px}
+.fig{position:relative;height:150px;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;touch-action:none;cursor:pointer}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.tools input[type=text],.tools input[type=number],.tools select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px;font-size:16px}
+.tools input[type=text]{flex:1 1 220px}.tools input[type=number]{width:90px}
+.lst{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.lst li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px}
+.lst li button{min-height:36px}
+.load{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:8px}.load i{display:block;height:100%;width:0;background:var(--sig)}
+</style>
+<section class="tl" aria-label="Linha do tempo">
+  <div class="fig" id="fig"><canvas id="cv"></canvas></div>
+  <div class="load" id="load"><i></i></div>
+  <p class="small" id="loadTxt">Toque na forma de onda para ir até o ponto. A e B marcam o trecho do loop e das regiões.</p>
+  <div class="tools">
+    <input type="text" id="coment" placeholder="Comentário neste ponto (ex.: pratos lavados)" aria-label="Comentário">
+    <button id="addCom">Comentar aqui</button>
+  </div>
+  <div class="tools">
+    <span class="small">No trecho A–B:</span>
+    <select id="regFx" aria-label="Faixa da região"></select>
+    <input type="number" id="regDb" value="-3" step="0.5" aria-label="Ganho da região em dB"><span class="small">dB</span>
+    <button id="addReg">Aplicar ganho</button><button id="addMute">Calar</button>
+  </div>
+  <ul class="lst" id="lista"></ul>
+</section>
+
+<style>
+.ch{padding:6px max(4vw,14px) 10px}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 12px 8px;border-top:5px solid var(--harmonia)}
+.c.off{opacity:.55}
+.ch-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.ch-h h2{font-size:22px}
+.ch-h .bt{display:flex;gap:6px}.ch-h .bt button{min-width:44px;padding:0 10px}
+.k{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;align-items:center;gap:8px;min-height:44px}
+.k label{font-size:14px;font-stretch:80%;font-weight:650}.k output{text-align:right;font-size:14px}
+input[type=range]{width:100%;height:44px;background:transparent;accent-color:var(--sig)}
+.reset{min-height:32px;font-size:13px;border:0;background:none;color:var(--mute);padding:0}
+</style>
+<section class="ch" aria-label="Canais"><div class="chs" id="chs"></div></section>
+
+<style>
+.exp{padding:18px max(4vw,14px) 40px;display:grid;gap:10px;max-width:900px}
+.exp h2{font-size:28px}.exp p{margin:0;max-width:68ch}
+.exp textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;font:14px/1.45 ui-monospace,Menlo,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<section class="exp" aria-label="Ajustes">
+  <h2>Mandar para o Claude</h2>
+  <p>Copie os ajustes e cole no chat. Eles reproduzem esta mesa no render de verdade, com master e limitador; a prévia aqui é aproximada.</p>
+  <div class="row"><button id="copiar">Copiar ajustes</button><button id="desfazer">Desfazer</button><button id="zerar">Voltar ao ponto de partida</button><button id="carregar">Carregar ajustes colados</button></div>
+  <textarea id="txt" spellcheck="false" aria-label="Ajustes em texto"></textarea>
+  <p class="small" id="msg"></p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+const dbg=d=>Math.pow(10,d/20);
+let ctx=null,sess={titulo:'',duracao_s:0,faixas:[]},bufs={},nodes={},st=null,hist=[],playing=false,t0ctx=0,off=0,A=null,B=null,peaks=null,refOn=false,refId='';
+const coarse=matchMedia('(pointer:coarse)').matches;
+function novoCtx(){if(ctx)return ctx;try{ctx=new AudioContext(coarse?{sampleRate:32000}:{})}catch(e){ctx=new AudioContext()}return ctx}
+const DEF=()=>({ganho_db:0,mudo:false,solo:false,pan:0,corpo_db:0,brilho_db:0});
+function estadoInicial(){const f={};for(const x of sess.faixas)if(x.tipo!=='referencia')f[x.id]=Object.assign(DEF(),{ganho_db:x.ganho_db||0,mudo:!!x.mudo});return{faixas:f,regioes:[],comentarios:[]}}
+const key=()=>'mesa:'+sess.titulo;
+function salvar(){try{localStorage.setItem(key(),JSON.stringify(st))}catch(e){}}
+function snap(){hist.push(JSON.stringify(st));if(hist.length>80)hist.shift()}
+function setLoad(p,t){$('load').firstChild.style.width=(p*100).toFixed(1)+'%';if(t)$('loadTxt').textContent=t}
+
+async function baixar(url,onp){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const tot=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),ch=[];let n=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;onp(n,tot)}const out=new Uint8Array(n);let o=0;for(const c of ch){out.set(c,o);o+=c.length}return out.buffer}
+async function decodificar(ab){return await novoCtx().decodeAudioData(ab)}
+function rmsDe(b){let s=0,n=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=37){s+=d[i]*d[i];n++}}return 10*Math.log10(s/Math.max(1,n)+1e-24)}
+
+async function sessaoPadrao(){
+  let man;try{man=await (await fetch('sessao/manifest.json')).json()}catch(e){setLoad(0,'Nenhuma sessão junto da página. Use "Abrir stems".');$('titulo').textContent='Sem sessão';return}
+  sess=man;$('titulo').textContent=man.titulo+' · '+fmt(man.duracao_s);
+  const fx=man.faixas.filter(f=>f.tipo!=='referencia');let feito=0,bytes=0;
+  for(const f of fx){const ab=await baixar('sessao/'+f.arquivo,(n,t)=>setLoad((feito+(t?n/t:0))/fx.length,'Baixando '+f.nome+' · '+(n/1e6).toFixed(1)+' MB'));
+    bufs[f.id]=await decodificar(ab);f.rms_db=rmsDe(bufs[f.id]);feito++;setLoad(feito/fx.length)}
+  pronto()}
+function pronto(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(key())||'null')}catch(e){}
+  st=s&&s.faixas?s:estadoInicial();for(const f of sess.faixas)if(f.tipo!=='referencia'&&!st.faixas[f.id])st.faixas[f.id]=DEF();
+  setLoad(1,'Pronto. Toque na forma de onda para ir até o ponto; A e B marcam o trecho do loop e das regiões.');
+  $('play').disabled=false;montarRefs();montarCanais();calcPicos();desenhar();lista();exportar()}
+
+function montarRefs(){const r=sess.faixas.filter(f=>f.tipo==='referencia');
+  $('refSel').innerHTML=r.length?r.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join(''):'<option value="">sem referência</option>';refId=r.length?r[0].id:'';$('refBtn').disabled=!r.length}
+async function garantirRef(id){if(!id||bufs[id])return;const f=sess.faixas.find(x=>x.id===id);
+  if(f.blob){bufs[id]=await decodificar(await f.blob.arrayBuffer())}else{setLoad(0,'Baixando referência…');bufs[id]=await decodificar(await baixar('sessao/'+f.arquivo,(n,t)=>setLoad(t?n/t:0)))}
+  f.rms_db=rmsDe(bufs[id]);for(const k of Object.keys(bufs)){const g=sess.faixas.find(x=>x.id===k);if(g&&g.tipo==='referencia'&&k!==id)delete bufs[k]}setLoad(1,'Referência pronta: '+f.nome)}
+
+const CORES={voz:'var(--voz)',bateria:'var(--bateria)',grave:'var(--grave)',harmonia:'var(--harmonia)'};
+function montarCanais(){
+  const fx=sess.faixas.filter(f=>f.tipo!=='referencia');
+  $('regFx').innerHTML=fx.map(f=>`<option value="${esc(f.id)}">${esc(f.nome)}</option>`).join('');
+  $('chs').innerHTML=fx.map(f=>{const id=esc(f.id);return `<article class="c" id="c_${id}" style="border-top-color:${CORES[f.cor]||'var(--harmonia)'}">
+   <div class="ch-h"><h2>${esc(f.nome)}</h2><div class="bt"><button data-t="mudo" data-f="${id}" aria-pressed="false" title="Mudo">M</button><button data-t="solo" data-f="${id}" aria-pressed="false" title="Solo">S</button></div></div>
+   ${[['ganho_db','Volume',-24,12,0.5,'dB'],['pan','Lado',-100,100,5,''],['corpo_db','Corpo',-6,6,0.5,'dB'],['brilho_db','Brilho',-6,6,0.5,'dB']].map(([k,l,a,b,s,u])=>`<div class="k"><label for="${k}_${id}">${l}</label><input type="range" id="${k}_${id}" data-k="${k}" data-f="${id}" min="${a}" max="${b}" step="${s}"><output class="num" id="o_${k}_${id}"></output></div>`).join('')}
+   <button class="reset" data-reset="${id}">zerar canal</button></article>`}).join('');
+  for(const f of fx)pintarCanal(f.id)}
+function pintarCanal(id){const s=st.faixas[id];
+  for(const k of['ganho_db','pan','corpo_db','brilho_db']){$(k+'_'+id).value=s[k];const v=s[k];$('o_'+k+'_'+id).textContent=k==='pan'?(v===0?'centro':(v<0?'E ':'D ')+Math.abs(v)):(v>0?'+':'')+(+v).toFixed(1)+' dB'}
+  for(const b of document.querySelectorAll(`#c_${CSS.escape(id)} .bt button`))b.setAttribute('aria-pressed',s[b.dataset.t]);
+  const anySolo=Object.values(st.faixas).some(x=>x.solo);$('c_'+id).classList.toggle('off',s.mudo||(anySolo&&!s.solo))}
+
+// ---- áudio
+function grafo(){const c=novoCtx();
+  if(!nodes.mix){nodes.mix=c.createGain();nodes.ref=c.createGain();nodes.voz=c.createGain();nodes.banda=c.createGain();
+    nodes.prot=c.createDynamicsCompressor();nodes.prot.threshold.value=-1;nodes.prot.ratio.value=20;nodes.prot.knee.value=0;nodes.prot.attack.value=0.002;nodes.prot.release.value=0.08;
+    nodes.an=c.createAnalyser();nodes.an.fftSize=8192;nodes.aV=c.createAnalyser();nodes.aB=c.createAnalyser();nodes.aV.fftSize=nodes.aB.fftSize=8192;
+    nodes.voz.connect(nodes.mix);nodes.banda.connect(nodes.mix);nodes.voz.connect(nodes.aV);nodes.banda.connect(nodes.aB);
+    nodes.mix.connect(nodes.prot);nodes.ref.connect(nodes.prot);nodes.prot.connect(nodes.an);nodes.an.connect(c.destination)}
+  if(nodes.ch){aplicarTudo(true);return}
+  nodes.ch={};
+  for(const f of sess.faixas){if(!bufs[f.id]||f.tipo==='referencia')continue;
+    const lo=c.createBiquadFilter();lo.type='lowshelf';lo.frequency.value=200;const hi=c.createBiquadFilter();hi.type='highshelf';hi.frequency.value=5000;
+    const g=c.createGain(),p=c.createStereoPanner();lo.connect(hi);hi.connect(g);g.connect(p);p.connect(f.cor==='voz'?nodes.voz:nodes.banda);nodes.ch[f.id]={lo,hi,g,p,f}}
+  aplicarTudo(true)}
+function regiaoDb(id,t){let d=0;for(const r of st.regioes)if(r.faixa===id&&t>=r.inicio_s&&t<r.fim_s)d+=r.ganho_db<=-60?-120:r.ganho_db;return d}
+function aplicarTudo(ja){if(!nodes.ch)return;const t=pos(),anySolo=Object.values(st.faixas).some(x=>x.solo),now=ctx.currentTime;
+  for(const[id,n]of Object.entries(nodes.ch)){const s=st.faixas[id];const on=!s.mudo&&(!anySolo||s.solo);
+    const g=on?dbg(s.ganho_db+(n.f.compensacao_db||0)+regiaoDb(id,t)):0;
+    if(ja){n.g.gain.value=g;n.lo.gain.value=s.corpo_db;n.hi.gain.value=s.brilho_db;n.p.pan.value=s.pan/100}
+    else{n.g.gain.setTargetAtTime(g,now,0.015);n.lo.gain.setTargetAtTime(s.corpo_db,now,0.02);n.hi.gain.setTargetAtTime(s.brilho_db,now,0.02);n.p.pan.setTargetAtTime(s.pan/100,now,0.02)}}
+  // referência no mesmo volume da mix (estimativa: faixas sem correlação)
+  let e=0;for(const[id,n]of Object.entries(nodes.ch)){const s=st.faixas[id];if(s.mudo||(anySolo&&!s.solo))continue;e+=Math.pow(10,(n.f.rms_db+2*s.ganho_db)/10)}
+  const rf=sess.faixas.find(x=>x.id===refId);const gr=rf&&rf.rms_db!=null&&e>0?Math.pow(10,(10*Math.log10(e)-rf.rms_db)/20):1;nodes.refGanho=gr;
+  if(nodes.mix){nodes.mix.gain.setTargetAtTime(refOn?0:1,now,0.01);nodes.ref.gain.setTargetAtTime(refOn?gr:0,now,0.01)}}
+function pos(){if(!playing)return off;let t=off+(ctx.currentTime-t0ctx);if($('loop').getAttribute('aria-pressed')==='true'&&A!=null&&B!=null&&B>A&&off>=A&&off<B)t=A+((t-A)%(B-A));return Math.min(t,sess.duracao_s)}
+function parar(){for(const s of nodes.src||[])try{s.stop()}catch(e){}nodes.src=[]}
+async function tocar(){const c=novoCtx();await c.resume();grafo();parar();
+  const lp=$('loop').getAttribute('aria-pressed')==='true'&&A!=null&&B!=null&&B>A;if(lp&&(off<A||off>=B))off=A;if(off>=sess.duracao_s-0.05)off=0;
+  const when=c.currentTime+0.06;nodes.src=[];
+  for(const f of sess.faixas){const b=bufs[f.id];if(!b)continue;if(f.tipo==='referencia'&&f.id!==refId)continue;
+    const s=c.createBufferSource();s.buffer=b;if(lp){s.loop=true;s.loopStart=A;s.loopEnd=B}
+    s.connect(f.tipo==='referencia'?nodes.ref:nodes.ch[f.id].lo);s.start(when,off);nodes.src.push(s)}
+  t0ctx=when;playing=true;$('play').textContent='Pausar';aplicarTudo(true)}
+function pausar(){off=pos();parar();playing=false;$('play').textContent='Tocar'}
+$('play').onclick=()=>playing?pausar():tocar();
+const recomeca=()=>{if(playing){off=pos();tocar()}};
+
+// ---- linha do tempo
+function calcPicos(){const W=1200,n=sess.duracao_s*(bufs[Object.keys(bufs)[0]]?.sampleRate||48000),pk=new Float32Array(W);
+  for(const f of sess.faixas){const b=bufs[f.id];if(!b||f.tipo==='referencia'||st.faixas[f.id]?.mudo)continue;const g=dbg(st.faixas[f.id].ganho_db);
+    for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c),step=Math.max(1,Math.floor(d.length/W));
+      for(let x=0;x<W;x++){let m=0;const i0=x*step;for(let i=i0;i<i0+step;i+=29){const v=Math.abs(d[i]||0);if(v>m)m=v}pk[x]+=m*g/b.numberOfChannels}}}
+  let mx=0;for(const v of pk)mx=Math.max(mx,v);peaks=pk.map(v=>v/(mx||1))}
+const cv=$('cv');
+function desenhar(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const W=r.width,H=r.height,D=sess.duracao_s||1,X=t=>t/D*W,css=getComputedStyle(document.body);
+  g.clearRect(0,0,W,H);const ink=css.color,sig='#ff5b14';
+  if(A!=null&&B!=null&&B>A){g.fillStyle='rgba(255,91,20,.14)';g.fillRect(X(A),0,X(B)-X(A),H)}
+  for(const rg of st?.regioes||[]){g.fillStyle=rg.ganho_db<=-60?'rgba(120,120,120,.35)':'rgba(61,123,224,.22)';g.fillRect(X(rg.inicio_s),H-14,X(rg.fim_s)-X(rg.inicio_s),12)}
+  if(peaks){g.fillStyle=ink;g.globalAlpha=.75;const n=peaks.length;for(let i=0;i<n;i++){const x=i/n*W,h=peaks[i]*(H-34)/2;g.fillRect(x,H/2-6-h,Math.max(1,W/n),2*h+1)}g.globalAlpha=1}
+  g.font='12px Archivo, sans-serif';g.fillStyle=ink;g.globalAlpha=.55;for(let t=0;t<D;t+=15){g.fillRect(X(t),0,1,6);if(W>420||t%30===0)g.fillText(fmt(t).replace(/\.0$/,''),X(t)+3,14)}g.globalAlpha=1;
+  for(const c of st?.comentarios||[]){g.fillStyle=sig;g.beginPath();g.moveTo(X(c.t_s)-5,H-30);g.lineTo(X(c.t_s)+5,H-30);g.lineTo(X(c.t_s),H-22);g.fill()}
+  if(A!=null){g.fillStyle=sig;g.fillRect(X(A),0,2,H);g.fillText('A',X(A)+4,H-34)}if(B!=null){g.fillStyle=sig;g.fillRect(X(B)-2,0,2,H);g.fillText('B',X(B)-12,H-34)}
+  g.fillStyle=sig;g.fillRect(X(pos()),0,2,H)}
+new ResizeObserver(()=>peaks&&desenhar()).observe($('fig'));
+$('fig').addEventListener('pointerdown',e=>{if(!sess.duracao_s)return;const r=$('fig').getBoundingClientRect();off=Math.max(0,Math.min(sess.duracao_s,(e.clientX-r.left)/r.width*sess.duracao_s));if(playing)tocar();desenhar();$('tempo').textContent=fmt(off)});
+$('marcaA').onclick=()=>{A=pos();if(B!=null&&B<=A)B=null;desenhar();recomeca()};
+$('marcaB').onclick=()=>{const t=pos();if(A!=null&&t>A){B=t;desenhar();recomeca()}else $('msg').textContent='Marque A antes de B.'};
+$('loop').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');recomeca()};
+
+// ---- medidor (RMS ~0,17 s, pico) e voz − banda (média de ~2 s)
+const buf=new Float32Array(8192);let vb=null;
+function rmsAn(an){an.getFloatTimeDomainData(buf);let s=0,p=0;for(const v of buf){s+=v*v;const a=Math.abs(v);if(a>p)p=a}return[10*Math.log10(s/buf.length+1e-12),20*Math.log10(p+1e-12)]}
+function tick(){if(playing&&nodes.an){const[r,p]=rmsAn(nodes.an);const w=v=>Math.max(0,Math.min(100,(v+48)/48*100));$('mRms').style.width=w(r)+'%';$('mPk').style.left=w(p)+'%';$('mTxt').textContent=r.toFixed(1)+' dBFS · pico '+p.toFixed(1);
+    if(!refOn){const[v]=rmsAn(nodes.aV),[b]=rmsAn(nodes.aB);if(v>-60&&b>-70){const d=v-b;vb=vb==null?d:vb+(d-vb)*0.05;$('vozBanda').textContent='voz − banda: '+(vb>0?'+':'')+vb.toFixed(1)+' dB'}}
+    aplicarTudo(false);$('tempo').textContent=fmt(pos());if(pos()>=sess.duracao_s-0.02)pausar();desenhar()}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+// ---- canais
+$('chs').addEventListener('pointerdown',e=>{if(e.target.type==='range')snap()});
+$('chs').addEventListener('keydown',e=>{if(e.target.type==='range')snap()});
+$('chs').addEventListener('input',e=>{const t=e.target;if(t.type!=='range')return;st.faixas[t.dataset.f][t.dataset.k]=+t.value;pintarCanal(t.dataset.f);aplicarTudo(false);salvar();exportar()});
+$('chs').addEventListener('change',e=>{if(e.target.dataset.k==='ganho_db'){calcPicos();desenhar()}});
+$('chs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.reset){snap();st.faixas[b.dataset.reset]=Object.assign(DEF(),{ganho_db:sess.faixas.find(f=>f.id===b.dataset.reset).ganho_db||0});}
+  else if(b.dataset.t){snap();const s=st.faixas[b.dataset.f];s[b.dataset.t]=!s[b.dataset.t]}else return;
+  for(const id in st.faixas)pintarCanal(id);aplicarTudo(false);salvar();exportar();calcPicos();desenhar()});
+
+// ---- comentários e regiões
+$('addCom').onclick=()=>{const t=$('coment').value.trim();if(!t){$('msg').textContent='Escreva o comentário antes.';return}snap();st.comentarios.push({t_s:+pos().toFixed(2),texto:t});st.comentarios.sort((a,b)=>a.t_s-b.t_s);$('coment').value='';fim()};
+function addReg(db){if(A==null||B==null||B<=A){$('msg').textContent='Marque o trecho com A e B primeiro.';return}snap();st.regioes.push({faixa:$('regFx').value,inicio_s:+A.toFixed(2),fim_s:+B.toFixed(2),ganho_db:db});fim()}
+$('addReg').onclick=()=>addReg(+$('regDb').value||0);$('addMute').onclick=()=>addReg(-120);
+function lista(){const nome=id=>(sess.faixas.find(f=>f.id===id)||{nome:id}).nome;
+  const it=[...st.comentarios.map((c,i)=>({t:c.t_s,h:`<span><b class="num">${fmt(c.t_s)}</b> ${esc(c.texto)}</span>`,k:'c'+i})),
+   ...st.regioes.map((r,i)=>({t:r.inicio_s,h:`<span><b class="num">${fmt(r.inicio_s)}–${fmt(r.fim_s)}</b> ${esc(nome(r.faixa))}: ${r.ganho_db<=-60?'calar':(r.ganho_db>0?'+':'')+r.ganho_db+' dB'}</span>`,k:'r'+i}))].sort((a,b)=>a.t-b.t);
+  $('lista').innerHTML=it.length?it.map(x=>`<li>${x.h}<button data-del="${x.k}">tirar</button></li>`).join(''):'<li class="small">Sem comentários nem regiões ainda.</li>'}
+$('lista').onclick=e=>{const k=e.target.dataset.del;if(!k)return;snap();(k[0]==='c'?st.comentarios:st.regioes).splice(+k.slice(1),1);fim()};
+function fim(){salvar();lista();exportar();desenhar();aplicarTudo(false)}
+
+// ---- referência
+$('refSel').onchange=async e=>{refId=e.target.value;if(refOn){await garantirRef(refId);recomeca()}aplicarTudo(false)};
+$('refBtn').onclick=async e=>{const b=e.currentTarget;refOn=!refOn;b.setAttribute('aria-pressed',refOn);b.textContent=refOn?'Ouvindo referência':'Ouvir referência';
+  if(refOn){await garantirRef(refId);if(playing){off=pos();await tocar()}}aplicarTudo(false);
+  const rf=sess.faixas.find(x=>x.id===refId);if(refOn&&rf)$('msg').textContent=`Referência no mesmo volume da mix (ajuste de ${(20*Math.log10(nodes.refGanho||1)).toFixed(1)} dB).`};
+
+// ---- ajustes
+function exportar(){if(!st)return;const out={mesa:1,sessao:sess.titulo,duracao_s:sess.duracao_s,faixas:{},regioes:st.regioes,comentarios:st.comentarios};
+  for(const[id,s]of Object.entries(st.faixas)){const o={};for(const k of Object.keys(DEF()))if(s[k]!==DEF()[k]||k==='ganho_db')o[k]=s[k];out.faixas[id]=o}
+  if(A!=null&&B!=null)out.loop=[+A.toFixed(2),+B.toFixed(2)];$('txt').value=JSON.stringify(out,null,1)}
+$('copiar').onclick=async()=>{exportar();try{await navigator.clipboard.writeText($('txt').value);$('msg').textContent='Copiado. Cole no chat.'}catch(e){$('txt').select();$('msg').textContent='Não consegui copiar sozinho: o texto está selecionado, copie com o menu do aparelho.'}};
+$('desfazer').onclick=()=>{const h=hist.pop();if(!h){$('msg').textContent='Nada para desfazer.';return}st=JSON.parse(h);for(const id in st.faixas)pintarCanal(id);fim();calcPicos();desenhar()};
+$('zerar').onclick=()=>{snap();st=estadoInicial();for(const id in st.faixas)pintarCanal(id);fim();calcPicos();desenhar();$('msg').textContent='De volta ao ponto de partida (dá para desfazer).'};
+$('carregar').onclick=()=>{try{const j=JSON.parse($('txt').value);if(!j.faixas)throw 0;snap();const base=estadoInicial();
+  for(const[id,s]of Object.entries(j.faixas))if(base.faixas[id])base.faixas[id]=Object.assign(DEF(),s);base.regioes=j.regioes||[];base.comentarios=j.comentarios||[];st=base;
+  if(j.loop){[A,B]=j.loop}for(const id in st.faixas)pintarCanal(id);fim();calcPicos();desenhar();$('msg').textContent='Ajustes carregados.'}catch(e){$('msg').textContent='O texto não parece um ajuste da mesa.'}};
+
+// ---- abrir arquivos do aparelho
+$('abrir').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;pausar();bufs={};nodes.ch=null;
+  const man=fs.find(f=>f.name.endsWith('.json'));let m=null;if(man){try{m=JSON.parse(await man.text())}catch(_){}}
+  const au=fs.filter(f=>!f.name.endsWith('.json'));sess={titulo:m?.titulo||au.map(f=>f.name.replace(/\.[^.]+$/,'')).join(' + ').slice(0,60),faixas:[],duracao_s:0};
+  let i=0;for(const f of au){setLoad(i/au.length,'Lendo '+f.name);const id=f.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
+    const mf=m?.faixas?.find(x=>x.arquivo===f.name||x.id===id)||{};const ref=mf.tipo==='referencia';
+    const item={id:mf.id||id,nome:mf.nome||f.name.replace(/\.[^.]+$/,''),tipo:ref?'referencia':'faixa',cor:mf.cor||(/voc|voz/i.test(f.name)?'voz':/drum|bater/i.test(f.name)?'bateria':/bass|baixo/i.test(f.name)?'grave':'harmonia'),ganho_db:mf.ganho_db||0,mudo:!!mf.mudo,compensacao_db:mf.compensacao_db||0};
+    if(ref){item.blob=f}else{bufs[item.id]=await decodificar(await f.arrayBuffer());item.rms_db=rmsDe(bufs[item.id]);sess.duracao_s=Math.max(sess.duracao_s,bufs[item.id].duration)}
+    sess.faixas.push(item);i++}
+  $('titulo').textContent=sess.titulo+' · '+fmt(sess.duracao_s);off=0;A=B=null;nodes.mix=null;pronto();e.target.value=''};
+$('abrirRef').onchange=e=>{const f=e.target.files[0];if(!f)return;const id='ref_'+f.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'_');
+  sess.faixas=sess.faixas.filter(x=>x.id!==id);sess.faixas.push({id,nome:f.name.replace(/\.[^.]+$/,''),tipo:'referencia',blob:f});montarRefs();$('refSel').value=id;refId=id;$('msg').textContent='Referência adicionada: '+f.name;e.target.value=''};
+
+sessaoPadrao();
+}
+</script>
+</body>
+</html>

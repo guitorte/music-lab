@@ -18,6 +18,7 @@ Um estúdio feito de método: pegar músicas geradas por IA a partir das letras 
 | [06 · Transcrição MIDI](docs/06-transcricao-midi.md) | motores, montagem REMI, defeitos do Basic Pitch, percussão real |
 | [07 · Lições](docs/07-licoes.md) | erros já cometidos e o princípio de cada um |
 | [08 · Recursos](docs/08-recursos.md) | modelos, repositórios e ferramentas por etapa (pesquisa de nov. 2026) |
+| [09 · Mesa de rascunho](docs/09-mesa.md) | página para o autor ajustar e ouvir; texto de ajustes aplicado em Python com a cadeia completa |
 | [Diário de faixas](docs/faixas.md) | cada música, o que foi feito e com quais números |
 
 ## Código
