@@ -60,11 +60,29 @@ python tools/render_sfz.py musica.mid --map epiano=.../jRhodes3d-st-no-xfade.sfz
 - `--gm` entrega as duas mixes com o mesmo loudness (A/B justo).
 - Teste (demo de 8 compassos, `arquivo/scripts-sessao-2026-12/sfz1_demo_pagode.py`): Rhodes com desvio de +1 cent (+11 na pior nota), baixo +1 cent depois do `--transpose`, render de 23 s em ~3 s. O shaker VCSL ficou mais perto da grade que o GM (+6 ms contra +15 ms de mediana), graças ao `offset` gerado a partir do ataque de cada tomada.
 - Mapas SFZ para bibliotecas que só têm WAV (VCSL): gerar o `.sfz` com `key`, `lorand`/`hirand` por tomada e `offset` no ataque medido (ver o script de sessão).
-- Kontakt em si não roda aqui (Windows/macOS, com interface). Bibliotecas Kontakt sem trava podem ser convertidas para SFZ com o ConvertWithMoss (`08-recursos.md`).
+- Kontakt em si não roda aqui (Windows/macOS, com interface).
+
+### Segunda rodada: forró "Devendo" (06/12/2026)
+
+O sampler cresceu para tocar bibliotecas "de verdade" (lista completa no topo de `lib/sfz.py`):
+
+| Recurso | Por que foi preciso |
+|---|---|
+| loops (`loop_continuous`/`loop_sustain`) e ADSR completo | nota de sanfona mais longa que a amostra |
+| `one_shot` | bateria: a nota MIDI dura 0,09 s, o prato precisa soar inteiro |
+| choke (`group`/`off_by`/`off_time`) e `*silence` | chimbal fechado corta o aberto; triângulo abafado corta o aberto (a mão fecha) |
+| `note_polyphony` | piano: a mesma tecla repetida corta a anterior |
+| `#define` antes do `#include`, nomes longos primeiro | o piano inclui `"$DIR/$DYN.txt"`; `$RES` é prefixo de `$RELEASE` |
+| `*_onccN` com o valor padrão do CC e curvas | o release do piano vem de `ampeg_release_oncc72` |
+| `Instrument.retune()` (`--retune`) | amostras da sanfona desafinadas entre si (−16 a +8 cents); depois, ±1 |
+
+Novas opções da CLI: `--map NOME=a.sfz+b.sfz` (kit + pandeirola na mesma trilha), `--remap` (kit que não segue o GM), `--skip` (guia de melodia fora), `--balance NOME=LUFS` e `--peak NOME=PLR` (aplicados **iguais** nas duas versões do A/B), `--ceiling` (teto comum: as duas mixes descem juntas). O GM do A/B agora é montado parte por parte.
+
+**Atenção ao equilíbrio do próprio `.mid`:** em "Devendo", o CC7 (sanfona 52, baixo 41, piano 28) com a bateria nova em 127 deixava a bateria 12–25 dB acima da sanfona no GM. `--match-gm` copiaria esse desequilíbrio; por isso o A/B usou `--balance` (escolha minha, não medida: sanfona e zabumba −22, baixo e viradas −25, triângulo −27, bateria transcrita e pratos −29, piano −30). Comando completo em `arquivo/scripts-sessao-2026-12/sfz3_render_devendo.sh`. Bibliotecas Kontakt sem trava podem ser convertidas para SFZ com o ConvertWithMoss (`08-recursos.md`).
 
 ## Próximos passos naturais
 
 1. Detectar seções e *stops* automaticamente.
-2. Trocar os timbres GM por samples reais: ferramenta pronta (`tools/render_sfz.py`, acima); falta rodar no arranjo v2 de "Mente" e achar SFZ livres de cavaco, violão de náilon, cordas e percussão de pagode.
+2. Trocar os timbres GM por samples reais: ferramenta pronta (`tools/render_sfz.py`, acima); usada no forró "Devendo"; falta rodar no arranjo v2 de "Mente" e achar SFZ livres de cavaco, violão de náilon, cordas e percussão de pagode.
 3. Derivar o molde de acentos de outras referências (outros gêneros), em vez de um molde fixo de pagode.
 4. Exportar cada parte em WAV para montagem externa.

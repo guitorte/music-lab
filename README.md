@@ -24,7 +24,7 @@ Um estúdio feito de método: pegar músicas geradas por IA a partir das letras 
 
 ```
 lib/dsp.py             EQ, envelopes, transient shaper, estágio rápido, limiter true-peak
-lib/sfz.py             sampler SFZ mínimo (zonas, velocity, round robin, release, pedal)
+lib/sfz.py             sampler SFZ (zonas, velocity, round robin, loops, ADSR, choke, CCs, retune por amostra)
 lib/metrics.py         true peak pós-codec, punch, acentos por semicolcheia, camadas, equilíbrio de stems
 tools/master.py        cadeia de masterização padrão (CLI)
 tools/groove_report.py raio-x de groove/mix de uma pasta de stems vs a referência ao vivo

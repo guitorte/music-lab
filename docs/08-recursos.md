@@ -50,9 +50,13 @@ O Demucs foi arquivado em jan./2025; os RoFormers são o caminho atual.
 
 | Recurso | O que é | Link |
 |---|---|---|
-| ✅ VCSL / VSCO-2 (CC0) | Percussão, sax, metais e cordas | https://github.com/sgossner/VCSL · https://github.com/sgossner/VSCO-2-CE |
+| ✅ VCSL / VSCO-2 (CC0) | Percussão, sax, metais e cordas. Sem mapas SFZ: gerar (ex.: triângulo, pandeirola e bumbo-como-zabumba em `arquivo/scripts-sessao-2026-12/sfz2_mapas_vcsl_forro.py`) | https://github.com/sgossner/VCSL · https://github.com/sgossner/VSCO-2-CE |
 | ✅ sfzinstruments | Rhodes (jRhodes3d) e baixo (Growlybass; soa uma oitava abaixo da tecla → `--transpose 12`), entre outros. Tocados por `tools/render_sfz.py` | https://github.com/sfzinstruments |
 | ✅ Cavaquinho (Decent Samples) | Gratuito: 3 variações por nota, gravado com captador + microfone de fita | https://www.decentsamples.com/product/cavaquinho/ |
+| ✅ Button Accordion HN (freepats) | Sanfona de botão em SFZ, CC0, pequena (11 MB); amostras desafinadas entre si → `--retune` | https://github.com/freepats/button-accordion-HN |
+| ✅ Splendid Grand Piano | Steinway em SFZ (domínio público, 146 MB); usa `#define`/`#include` e CCs | https://github.com/sfzinstruments/SplendidGrandPiano |
+| ✅ SamsSonor | Bateria Sonor em SFZ (CC-BY-SA, 70 MB), one-shot com choke de chimbal; teclas 48/50 são caixa, não tom (remapear) | https://github.com/sfzinstruments/SamsSonor |
+| sfzinstruments (outros) | Kits maiores (Virtuosity Drums, Naked Drums, DRSKit), baixos (Black and Blue), guitarras (Emily, Shiny), sax (Bear Sax), cello | https://github.com/sfzinstruments |
 | ConvertWithMoss | Converte bibliotecas do Kontakt versão completa (Muletone, Urutu…) para SFZ e outros formatos | https://www.kvraudio.com/forum/viewtopic.php?p=8751111 |
 | MIDI-DDSP | Síntese neural de 13 instrumentos; num teste de audição, mais realista que um sampler profissional | https://arxiv.org/abs/2112.09312 |
 | Spectrogram Diffusion | MIDI com vários instrumentos para áudio | https://github.com/magenta/music-spectrogram-diffusion |
