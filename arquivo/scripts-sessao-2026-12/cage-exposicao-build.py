@@ -5,7 +5,7 @@ g = json.load(open("heat_grey.json"))
 DATA = json.dumps({k: v for k, v in d.items() if k in ("wave_be", "wave_ai", "lufs_be", "lufs_ai", "events")})
 
 html = r"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>O que a IA ouviu no silêncio</title>
+<title>Remasterizando o silêncio com IA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital@0;1&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -24,6 +24,8 @@ button.ag{background:none;cursor:pointer;font-family:inherit;color:inherit}
 .ag.on b{background:var(--ia)}
 .ag .tm{font-weight:400;color:var(--mid);min-width:2.6em}
 .ag{padding:6px 12px 6px 8px !important}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags span{font-size:11.5px;letter-spacing:.02em;color:var(--mid);border:1px solid var(--rule);border-radius:999px;padding:3px 10px}
 .listen{margin-top:18px;padding-top:10px;border-top:1px solid var(--rule)}
 .room{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding-top:10px}
 h1{font-family:'Inter';font-weight:600;font-size:40px;line-height:1.04;letter-spacing:-.025em}
@@ -45,82 +47,72 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
 </style></head><body>
 
 <section id="s1">
-  <div class="room"><span>Exposição sonora</span><span>Dez 2026 –</span></div>
-  <h1 style="margin-top:72px">O que a IA ouviu no silêncio</h1>
-  <p style="font-family:'Crimson Text';font-style:italic;font-size:21px;line-height:1.35;margin-top:14px;color:#3a372f">John Cage, a Filarmônica de Berlim e uma máquina</p>
-  <p class="wt" style="margin-top:34px">Em 31 de outubro de 2020, dias antes de a Philharmonie fechar por causa da pandemia, a Filarmônica de Berlim apresentou <i>4'33"</i>, de John Cage. Por três minutos e dezenove segundos, ninguém tocou nada.</p>
-  <p class="wt">Seis anos depois, essa gravação foi entregue a um sistema de inteligência artificial com um pedido simples: remasterizar. Esta exposição mostra o que voltou.</p>
-  <p class="small" style="margin-top:18px">Use fones de ouvido. Todas as obras desta exposição são sonoras; nenhuma delas contém música.</p>
-  <p class="small" style="margin-top:8px">Ajuste o volume uma vez e não mexa mais: a diferença de volume faz parte do que se ouve.</p>
-  <div class="plan">
-    <div>Sala 1 · A mesma noite, duas vezes <span>▶ 433</span></div>
-    <div>Sala 2 · O volume do nada <span>▶ 434</span></div>
-    <div>Sala 3 · Três acidentes <span>▶ 435</span></div>
-    <div>Sala 4 · O que faltava no original <span>▶ 436</span></div>
-  </div>
+  <h1 style="margin-top:24px">Remasterizando o silêncio com IA</h1>
+  <div class="tags"><span>John Cage</span><span>Filarmônica de Berlim</span><span>IA</span><span>Suno</span></div>
+  <p class="wt" style="margin-top:28px">Há um vídeo no YouTube da Filarmônica de Berlim tocando <i>4'33"</i>, de John Cage, em 31 de outubro de 2020, dias antes de a sala fechar por causa da pandemia. Durante a peça ninguém toca nada; o que fica gravado é o som da sala.</p>
+  <p class="wt">Eu peguei essa gravação, coloquei no Suno e pedi um remaster (com a opção "Subtle"). Nesta página estão algumas comparações entre o original e a versão do Suno, com comentários do Claude sobre o que mudou.</p>
+  <p class="wt">Dá para ouvir tudo pelos botões. Use fones e ajuste o volume uma vez só: a diferença de volume entre as duas versões é uma das coisas comparadas aqui.</p>
 </section>
 
 <section id="s2">
-  <div class="room"><span>Sala 1</span><span>A mesma noite, duas vezes</span></div>
-  <h2>As duas gravações têm a mesma duração, as mesmas pausas e o mesmo aplauso. Não têm o mesmo som.</h2>
+  <div class="room"><span>1</span></div>
+  <h2>As duas gravações</h2>
+  <p class="wt">Mesma duração, mesmas pausas, mesmos aplausos. O que muda é o som.</p>
   <div class="plinth">
     <svg id="wb" viewBox="0 0 356 40" width="100%"></svg>
-    <div class="small" style="margin:4px 0 12px">Berlim, 2020</div>
+    <div class="small" style="margin:4px 0 12px">Original</div>
     <svg id="wa" viewBox="0 0 356 40" width="100%"></svg>
-    <div class="small" style="margin-top:4px;color:var(--ia)">IA, 2026</div>
+    <div class="small" style="margin-top:4px;color:var(--ia)">Suno</div>
   </div>
   <div class="label">
-    <div class="who">John Cage <span style="font-weight:400;color:var(--mid)">(1912–1992)</span></div>
-    <div class="ttl">4'33"</div>
-    <div>1952. Interpretação da Berliner Philharmoniker, regência de Kirill Petrenko. Philharmonie Berlin, 31.10.2020</div>
-    <div>Gravação digital (MP3), 3'42"</div>
-    <div class="cat">Cat. 1</div>
-    <button class="ag" data-file="audio/berlim.mp3"><b>▶</b>433 A <span class="tm"></span></button>
+    <div class="who">Original</div>
+    <div>Filarmônica de Berlim, regência de Kirill Petrenko, 31/10/2020. Áudio do vídeo (MP3), 3'42".</div>
+    <button class="ag" data-file="audio/berlim.mp3"><b>▶</b>Ouvir <span class="tm"></span></button>
   </div>
   <div class="label" style="border-color:var(--ia)">
-    <div class="who">Suno <span style="font-weight:400;color:var(--mid)">(modelo de IA)</span></div>
-    <div class="ttl">4'33" (Remaster, Sutil)</div>
-    <div>2026. Remasterização gerada a partir do Cat. 1</div>
-    <div>Arquivo de áudio, 3'42"</div>
-    <div class="cat">Cat. 2</div>
-    <button class="ag" data-file="audio/ia.mp3"><b>▶</b>433 B <span class="tm"></span></button>
+    <div class="who">Remaster</div>
+    <div>Suno, 2026. 3'42".</div>
+    <button class="ag" data-file="audio/ia.mp3"><b>▶</b>Ouvir <span class="tm"></span></button>
   </div>
-  <p class="small" style="margin-top:22px">Duração: 4'33" (prevista na partitura); 3'19" (executada); 3'19" (remasterizada).</p>
+  <p class="wt" style="margin-top:22px">A peça se chama <i>4'33"</i>, mas nesta apresentação o silêncio dura 3'19".</p>
 </section>
 
 <section id="s3">
-  <div class="room"><span>Sala 2</span><span>O volume do nada</span></div>
-  <h2>A máquina aumentou o silêncio em 13 LU. Para o ouvido, é mais que o dobro.</h2>
+  <div class="room"><span>2</span></div>
+  <h2>Volume</h2>
+  <p class="wt">A versão do Suno ficou bem mais alta. No silêncio, a diferença é de 13 LU. LU é a unidade de volume percebido, e como regra prática 10 a mais já soa mais ou menos como o dobro. Nos aplausos, a diferença é de 7 LU.</p>
   <div class="plinth">
     <svg id="lufs" viewBox="0 0 356 230" width="100%"></svg>
-    <div class="small" style="margin-top:6px">Volume percebido ao longo da gravação (LUFS, janelas de 3 s). Preto: Berlim. <span style="color:var(--ia)">Vermelho: IA.</span></div>
+    <div class="small" style="margin-top:6px">Volume percebido ao longo da gravação. Preto: original. <span style="color:var(--ia)">Vermelho: Suno.</span></div>
   </div>
-  <p class="wt">Nos aplausos, 7.</p>
-  <div class="listen"><div class="small">Silêncio · 1'40"–1'50"</div><div class="mini"><button data-file="audio/silencio-berlim.mp3"><i>▶</i> Berlim</button><button class="ia" data-file="audio/silencio-ia.mp3"><i>▶</i> IA</button></div></div>
-  <div class="listen"><div class="small">Fim do silêncio e aplausos · 3'23"–3'35"</div><div class="mini"><button data-file="audio/aplausos-berlim.mp3"><i>▶</i> Berlim</button><button class="ia" data-file="audio/aplausos-ia.mp3"><i>▶</i> IA</button></div></div>
-  <div class="label"><div class="cat" style="margin-top:0">Medição</div><div>ITU-R BS.1770 · trecho de 10 a 205 s · Berlim −54,0 LUFS · IA −40,7 LUFS</div></div>
+  <div class="listen"><div class="small">Ouça o silêncio · 1'40"–1'50"</div><div class="mini"><button data-file="audio/silencio-berlim.mp3"><i>▶</i> Original</button><button class="ia" data-file="audio/silencio-ia.mp3"><i>▶</i> Suno</button></div></div>
+  <div class="listen"><div class="small">Ouça o fim do silêncio e o começo dos aplausos · 3'23"–3'35"</div><div class="mini"><button data-file="audio/aplausos-berlim.mp3"><i>▶</i> Original</button><button class="ia" data-file="audio/aplausos-ia.mp3"><i>▶</i> Suno</button></div></div>
+  <p class="small" style="margin-top:18px">Medição: padrão ITU-R BS.1770, de 10 s a 205 s. Original −54,0 LUFS; Suno −40,7 LUFS.</p>
 </section>
 
 <section id="s4">
-  <div class="room"><span>Sala 3</span><span>Três acidentes</span></div>
-  <h2>Um silêncio de concerto é feito de acidentes. A máquina não guardou todos.</h2>
-  <p class="wt">0,7 segundo da sala, no mesmo instante, nas duas gravações. Cada barra: quanto um som se destaca do fundo. O áudio tem 3 segundos, com o instante no meio.</p>
+  <div class="room"><span>3</span></div>
+  <h2>Barulhinhos</h2>
+  <p class="wt">Mesmo sem ninguém tocar, uma sala de concerto faz barulho: estalos, cliques, alguém se mexendo. Comparei três momentos. Alguns sons do original sumiram no remaster, e apareceram outros que não estavam lá.</p>
+  <p class="wt">Cada gráfico mostra 0,7 s em volta do momento, e cada barra é o quanto o som se destaca do fundo. O áudio tem 3 s, com o momento no meio.</p>
   <div id="frags"></div>
 </section>
 
 <section id="s5">
-  <div class="room"><span>Sala 4</span><span>O que faltava no original</span></div>
-  <h2>Parte do que a IA acrescentou estava faltando na cópia de Berlim.</h2>
+  <div class="room"><span>4</span></div>
+  <h2>Agudos</h2>
+  <p class="wt">Aqui o Suno acrescentou uma coisa que faltava no original.</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px">
-    <div><div style="background:#fff;padding:8px;border:1px solid var(--rule)"><img src="img/espectro-berlim.png" alt="Espectrograma da gravação de Berlim, de 1 a 2 minutos" style="width:100%;display:block"></div>
-      <div class="label" style="margin-top:10px"><div class="ttl" style="font-size:15px">Espectrograma, Berlim</div><div>1'00"–2'00". Cópia MP3</div><div class="cat">Cat. 6</div></div></div>
-    <div><div style="background:#fff;padding:8px;border:1px solid var(--rule)"><img src="img/espectro-ia.png" alt="Espectrograma da remasterização da IA, de 1 a 2 minutos" style="width:100%;display:block"></div>
-      <div class="label" style="margin-top:10px;border-color:var(--ia)"><div class="ttl" style="font-size:15px">Espectrograma, IA</div><div>1'00"–2'00". Remaster</div><div class="cat">Cat. 7</div></div></div>
+    <div><div style="background:#fff;padding:8px;border:1px solid var(--rule)"><img src="img/espectro-berlim.png" alt="Espectrograma do original, de 1 a 2 minutos" style="width:100%;display:block"></div>
+      <div class="small" style="margin-top:6px">Original</div></div>
+    <div><div style="background:#fff;padding:8px;border:1px solid var(--rule)"><img src="img/espectro-ia.png" alt="Espectrograma da versão do Suno, de 1 a 2 minutos" style="width:100%;display:block"></div>
+      <div class="small" style="margin-top:6px;color:var(--ia)">Suno</div></div>
   </div>
-  <p class="wt" style="margin-top:20px">Grave embaixo, agudo em cima; quanto mais escuro, mais som. As áreas brancas da cópia de Berlim são agudos que o formato MP3 descartou para economizar dados, em 47% do silêncio. A IA preenche tudo até 20 kHz.</p>
-  <div class="listen"><div class="small">Só os agudos, acima de 7,5 kHz · 1'00"–1'15" · o mesmo ganho nas duas</div><div class="mini"><button data-file="audio/agudos-berlim.mp3"><i>▶</i> Berlim</button><button class="ia" data-file="audio/agudos-ia.mp3"><i>▶</i> IA</button></div></div>
-  <p class="wt">Se a máquina inventou esses agudos ou os recebeu de uma cópia melhor, estes arquivos não dizem.</p>
-  <p class="small" style="margin-top:28px;border-top:1px solid var(--rule);padding-top:10px">John Cage, <i>4'33"</i> (1952) © Edition Peters · Berliner Philharmoniker, Kirill Petrenko (2020) · Suno, Remaster (2026) · Análise de áudio: Claude (Anthropic) · Feito por [seu nome]</p>
+  <p class="small" style="margin-top:8px">De 1'00" a 2'00". Grave embaixo, agudo em cima; quanto mais escuro, mais som.</p>
+  <p class="wt" style="margin-top:20px">As partes brancas no original são agudos que o MP3 jogou fora para economizar espaço, em 47% do trecho de silêncio. A versão do Suno tem som em toda essa faixa, até 20 kHz.</p>
+  <div class="listen"><div class="small">Ouça só os agudos: acima de 7,5 kHz, de 1'00" a 1'15", com o mesmo aumento de volume nas duas</div><div class="mini"><button data-file="audio/agudos-berlim.mp3"><i>▶</i> Original</button><button class="ia" data-file="audio/agudos-ia.mp3"><i>▶</i> Suno</button></div></div>
+  <p class="wt">O Suno recebeu exatamente este MP3. Então esses agudos não vieram de uma cópia melhor: onde o arquivo não tinha nada, o Suno criou som.</p>
+  <p class="small" style="margin-top:28px;border-top:1px solid var(--rule);padding-top:10px">John Cage, <i>4'33"</i> (1952) © Edition Peters · Filarmônica de Berlim, Kirill Petrenko (2020) · Remaster: Suno · Comentários e análise: Claude (Anthropic) · Feito por [seu nome]</p>
 </section>
 
 <script>
@@ -139,11 +131,11 @@ wave('wb',D.wave_be,'#151515');wave('wa',D.wave_ai,'#d8341c');
  for(const t of [0,60,120,180])el('text',{x:X(t),y:H-4,'font-family':'Inter','font-size':9,fill:'#6b6862','text-anchor':'middle'},s).textContent=Math.floor(t/60)+"'00\"";
 })();
 (()=>{const box=document.getElementById('frags');
- const items=[['57.05','Fragmento 3a','57,0 s','Um estalo. Em Berlim, 14 dB acima do fundo. Na IA, não se distingue do chiado.','57'],
-              ['94.95','Fragmento 3b','95,0 s','Nada em Berlim. Na IA, um clique de 10 milésimos de segundo.','95'],
-              ['52.87','Fragmento 3c','52,9 s','Quase nada em Berlim. Na IA, um pico.','53']];
+ const items=[['57.05','','57,0 s','Um estalo bem claro no original, 14 dB acima do fundo. No Suno, ele se perde no chiado.','57'],
+              ['94.95','','95,0 s','Nada no original. No Suno aparece um clique curtinho, de uns 10 milissegundos.','95'],
+              ['52.87','','52,9 s','Quase nada no original. No Suno, um pico.','53']];
  items.forEach(([k,cat,t,txt,f],j)=>{const w=document.createElement('div');w.style.marginTop='20px';
-  w.innerHTML=`<div style="display:flex;gap:12px;align-items:stretch"><div style="background:#fff;padding:8px;flex:0 0 150px;border:1px solid var(--rule)"><svg viewBox="0 0 150 90" width="100%"></svg></div><div class="label" style="margin-top:0;flex:1"><div class="ttl" style="font-size:16px">${t}</div><div>${txt}</div><div class="cat">Cat. ${3+j} · ${cat}</div><div class="mini"><button data-file="audio/acidente-${f}-berlim.mp3"><i>▶</i> Berlim</button><button class="ia" data-file="audio/acidente-${f}-ia.mp3"><i>▶</i> IA</button></div></div></div>`;
+  w.innerHTML=`<div style="display:flex;gap:12px;align-items:stretch"><div style="background:#fff;padding:8px;flex:0 0 150px;border:1px solid var(--rule)"><svg viewBox="0 0 150 90" width="100%"></svg></div><div class="label" style="margin-top:0;flex:1"><div class="ttl" style="font-size:16px">${t}</div><div>${txt}</div><div class="mini"><button data-file="audio/acidente-${f}-berlim.mp3"><i>▶</i> Original</button><button class="ia" data-file="audio/acidente-${f}-ia.mp3"><i>▶</i> Suno</button></div></div></div>`;
   box.appendChild(w);const s=w.querySelector('svg'),e=D.events[k],W=150,H=90,n=e.be.length,bw=W/n,half=H/2-4;
   [[e.be,'#151515',0],[e.ai,'#d8341c',H/2]].forEach(([arr,col,top])=>{const base=top+half+2;el('line',{x1:0,x2:W,y1:base,y2:base,stroke:'#e6e2da','stroke-width':.6},s);
    arr.forEach((v,i)=>{const h=Math.min(v,15)/15*half;el('rect',{x:i*bw,y:base-h,width:bw*0.75,height:h,fill:col},s)})})});})();
