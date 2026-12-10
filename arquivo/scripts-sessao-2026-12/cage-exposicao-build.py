@@ -92,8 +92,8 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
 
 <section id="s4">
   <div class="room"><span>3</span></div>
-  <h2>Barulhinhos</h2>
-  <p class="wt">Mesmo sem ninguém tocar, uma sala de concerto faz barulho: estalos, cliques, alguém se mexendo. Comparei três momentos. Alguns sons do original sumiram no remaster, e apareceram outros que não estavam lá.</p>
+  <h2>Ruído ambiente</h2>
+  <p class="wt">Mesmo sem ninguém tocar, uma sala de concerto tem ruído: estalos, cliques, alguém se mexendo. Comparei três momentos. Alguns sons do original sumiram no remaster, e apareceram outros que não estavam lá.</p>
   <p class="wt">Cada gráfico mostra 0,7 s em volta do momento, e cada barra é o quanto o som se destaca do fundo. O áudio tem 3 s, com o momento no meio.</p>
   <div id="frags"></div>
 </section>
@@ -152,5 +152,5 @@ wave('wb',D.wave_be,'#151515');wave('wa',D.wave_ai,'#d8341c');
   a.play().catch(()=>{set(b,false,true);cur=null})});})();
 </script></body></html>"""
 html = html.replace("DATAJSON", DATA)
-open("/home/claude/music-lab/estudos/o-que-a-ia-ouviu-no-silencio/index.html", "w").write(html)
+open("/home/claude/music-lab/web/433/index.html", "w").write(html)
 print("ok")
