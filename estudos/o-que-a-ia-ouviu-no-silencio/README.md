@@ -1,6 +1,6 @@
-# O que a IA ouviu no silêncio
+# Remasterizando o silêncio com IA
 
-Página-exposição (HTML estático, uma página) que compara duas gravações de *4'33"*, de John Cage:
+Página (HTML estático) que compara duas gravações de *4'33"*, de John Cage:
 
 - **Cat. 1:** Berliner Philharmoniker, regência de Kirill Petrenko, Philharmonie Berlin, 31.10.2020 (MP3 de 3'42").
 - **Cat. 2:** a mesma gravação passada pelo **Remaster** do Suno, com variação **Sutil** (2026).
@@ -33,7 +33,7 @@ Os recortes saem dos mesmos instantes nas duas gravações (alinhamento medido: 
 
 - Loudness: ITU-R BS.1770 (ffmpeg `ebur128`), trecho de 10 a 205 s. Berlim −54,0 LUFS; IA −40,7 LUFS (+13,3 LU). Aplausos: −22,6 contra −15,3 (+7,3 LU).
 - Envelopes e eventos: faixa de 300 Hz a 8 kHz, cada arquivo contra o próprio fundo.
-- Acima de ~7,5 kHz o MP3 de Berlim tem buracos em 47% dos quadros do silêncio; a IA tem conteúdo até um corte em 20 kHz. Se esses agudos foram inventados ou vieram de uma cópia melhor, os arquivos não dizem.
+- Acima de ~7,5 kHz o MP3 de Berlim tem buracos em 47% dos quadros do silêncio; a IA tem conteúdo até um corte em 20 kHz. O autor confirmou que mandou ao Suno exatamente este MP3; então esses agudos foram criados pelo Suno onde o arquivo não tinha nada.
 
 Detalhes e lições gerais em `docs/faixas.md` e `docs/07-licoes.md` (itens 16–18). Os scripts que geraram a página e o áudio estão em `arquivo/scripts-sessao-2026-12/`.
 
