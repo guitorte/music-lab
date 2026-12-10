@@ -7,7 +7,7 @@ volume (a diferença de volume é o assunto), fades de 20-50 ms.
 import subprocess, shutil, numpy as np
 from scipy.signal import butter, sosfiltfilt
 
-OUT = "/home/claude/music-lab/estudos/o-que-a-ia-ouviu-no-silencio/audio/"
+OUT = "/home/claude/music-lab/web/433/audio/"
 BE_MP3 = "/home/claude/work/cmp/berlin.mp3"
 AI_WAV = "/home/claude/work/src.wav"
 
