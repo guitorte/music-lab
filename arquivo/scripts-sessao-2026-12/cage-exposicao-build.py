@@ -6,16 +6,25 @@ DATA = json.dumps({k: v for k, v in d.items() if k in ("wave_be", "wave_ai", "lu
 
 html = r"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>O que a IA ouviu no silêncio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital@0;1&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--wall:#ffffff;--ink:#151515;--mid:#6b6862;--rule:#cfcbc2;--ia:#d8341c}
 *{box-sizing:border-box;margin:0;padding:0}
 body{max-width:560px;margin:0 auto;background:var(--wall);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
 section{padding:44px 24px 40px;position:relative}
 html{background:var(--wall)}
-.needs-audio{display:none !important}
 button.ag{background:none;cursor:pointer;font-family:inherit;color:inherit}
-.mini{display:inline-flex;gap:6px;margin-top:6px}
-.mini button{font:600 10.5px Inter,sans-serif;letter-spacing:.06em;border:1px solid var(--ink);background:none;border-radius:999px;padding:2px 8px;cursor:pointer}
+.mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mini button{font:600 12px Inter,sans-serif;letter-spacing:.04em;border:1px solid var(--ink);color:var(--ink);background:none;border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer}
+.mini button i{font-style:normal;display:inline-block;width:1.4em}
+.mini button.ia{border-color:var(--ia);color:var(--ia)}
+.mini button.on{background:var(--ink);color:#fff}
+.mini button.ia.on{background:var(--ia);color:#fff}
+.ag.on b{background:var(--ia)}
+.ag .tm{font-weight:400;color:var(--mid);min-width:2.6em}
+.ag{padding:6px 12px 6px 8px !important}
+.listen{margin-top:18px;padding-top:10px;border-top:1px solid var(--rule)}
 .room{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding-top:10px}
 h1{font-family:'Inter';font-weight:600;font-size:40px;line-height:1.04;letter-spacing:-.025em}
 h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-spacing:-.015em;margin-top:28px}
@@ -42,6 +51,7 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
   <p class="wt" style="margin-top:34px">Em 31 de outubro de 2020, dias antes de a Philharmonie fechar por causa da pandemia, a Filarmônica de Berlim apresentou <i>4'33"</i>, de John Cage. Por três minutos e dezenove segundos, ninguém tocou nada.</p>
   <p class="wt">Seis anos depois, essa gravação foi entregue a um sistema de inteligência artificial com um pedido simples: remasterizar. Esta exposição mostra o que voltou.</p>
   <p class="small" style="margin-top:18px">Use fones de ouvido. Todas as obras desta exposição são sonoras; nenhuma delas contém música.</p>
+  <p class="small" style="margin-top:8px">Ajuste o volume uma vez e não mexa mais: a diferença de volume faz parte do que se ouve.</p>
   <div class="plan">
     <div>Sala 1 · A mesma noite, duas vezes <span>▶ 433</span></div>
     <div>Sala 2 · O volume do nada <span>▶ 434</span></div>
@@ -65,7 +75,7 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
     <div>1952. Interpretação da Berliner Philharmoniker, regência de Kirill Petrenko. Philharmonie Berlin, 31.10.2020</div>
     <div>Gravação digital (MP3), 3'42"</div>
     <div class="cat">Cat. 1</div>
-    <button class="ag needs-audio" data-src="be" data-t="0"><b>▶</b>433 A</button>
+    <button class="ag" data-file="audio/berlim.mp3"><b>▶</b>433 A <span class="tm"></span></button>
   </div>
   <div class="label" style="border-color:var(--ia)">
     <div class="who">Suno <span style="font-weight:400;color:var(--mid)">(modelo de IA)</span></div>
@@ -73,7 +83,7 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
     <div>2026. Remasterização gerada a partir do Cat. 1</div>
     <div>Arquivo de áudio, 3'42"</div>
     <div class="cat">Cat. 2</div>
-    <button class="ag needs-audio" data-src="ai" data-t="0"><b>▶</b>433 B</button>
+    <button class="ag" data-file="audio/ia.mp3"><b>▶</b>433 B <span class="tm"></span></button>
   </div>
   <p class="small" style="margin-top:22px">Duração: 4'33" (prevista na partitura); 3'19" (executada); 3'19" (remasterizada).</p>
 </section>
@@ -86,13 +96,15 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
     <div class="small" style="margin-top:6px">Volume percebido ao longo da gravação (LUFS, janelas de 3 s). Preto: Berlim. <span style="color:var(--ia)">Vermelho: IA.</span></div>
   </div>
   <p class="wt">Nos aplausos, 7.</p>
+  <div class="listen"><div class="small">Silêncio · 1'40"–1'50"</div><div class="mini"><button data-file="audio/silencio-berlim.mp3"><i>▶</i> Berlim</button><button class="ia" data-file="audio/silencio-ia.mp3"><i>▶</i> IA</button></div></div>
+  <div class="listen"><div class="small">Fim do silêncio e aplausos · 3'23"–3'35"</div><div class="mini"><button data-file="audio/aplausos-berlim.mp3"><i>▶</i> Berlim</button><button class="ia" data-file="audio/aplausos-ia.mp3"><i>▶</i> IA</button></div></div>
   <div class="label"><div class="cat" style="margin-top:0">Medição</div><div>ITU-R BS.1770 · trecho de 10 a 205 s · Berlim −54,0 LUFS · IA −40,7 LUFS</div></div>
 </section>
 
 <section id="s4">
   <div class="room"><span>Sala 3</span><span>Três acidentes</span></div>
   <h2>Um silêncio de concerto é feito de acidentes. A máquina não guardou todos.</h2>
-  <p class="wt">0,7 segundo da sala, no mesmo instante, nas duas gravações. Cada barra: quanto um som se destaca do fundo.</p>
+  <p class="wt">0,7 segundo da sala, no mesmo instante, nas duas gravações. Cada barra: quanto um som se destaca do fundo. O áudio tem 3 segundos, com o instante no meio.</p>
   <div id="frags"></div>
 </section>
 
@@ -106,6 +118,7 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
       <div class="label" style="margin-top:10px;border-color:var(--ia)"><div class="ttl" style="font-size:15px">Espectrograma, IA</div><div>1'00"–2'00". Remaster</div><div class="cat">Cat. 7</div></div></div>
   </div>
   <p class="wt" style="margin-top:20px">Grave embaixo, agudo em cima; quanto mais escuro, mais som. As áreas brancas da cópia de Berlim são agudos que o formato MP3 descartou para economizar dados, em 47% do silêncio. A IA preenche tudo até 20 kHz.</p>
+  <div class="listen"><div class="small">Só os agudos, acima de 7,5 kHz · 1'00"–1'15" · o mesmo ganho nas duas</div><div class="mini"><button data-file="audio/agudos-berlim.mp3"><i>▶</i> Berlim</button><button class="ia" data-file="audio/agudos-ia.mp3"><i>▶</i> IA</button></div></div>
   <p class="wt">Se a máquina inventou esses agudos ou os recebeu de uma cópia melhor, estes arquivos não dizem.</p>
   <p class="small" style="margin-top:28px;border-top:1px solid var(--rule);padding-top:10px">John Cage, <i>4'33"</i> (1952) © Edition Peters · Berliner Philharmoniker, Kirill Petrenko (2020) · Suno, Remaster (2026) · Análise de áudio: Claude (Anthropic) · Feito por [seu nome]</p>
 </section>
@@ -126,22 +139,25 @@ wave('wb',D.wave_be,'#151515');wave('wa',D.wave_ai,'#d8341c');
  for(const t of [0,60,120,180])el('text',{x:X(t),y:H-4,'font-family':'Inter','font-size':9,fill:'#6b6862','text-anchor':'middle'},s).textContent=Math.floor(t/60)+"'00\"";
 })();
 (()=>{const box=document.getElementById('frags');
- const items=[['57.05','Fragmento 3a','57,0 s','Um estalo. Em Berlim, 14 dB acima do fundo. Na IA, não se distingue do chiado.'],
-              ['94.95','Fragmento 3b','95,0 s','Nada em Berlim. Na IA, um clique de 10 milésimos de segundo.'],
-              ['52.87','Fragmento 3c','52,9 s','Quase nada em Berlim. Na IA, um pico.']];
- items.forEach(([k,cat,t,txt],j)=>{const w=document.createElement('div');w.style.marginTop='20px';
-  w.innerHTML=`<div style="display:flex;gap:12px;align-items:stretch"><div style="background:#fff;padding:8px;flex:0 0 150px;border:1px solid var(--rule)"><svg viewBox="0 0 150 90" width="100%"></svg></div><div class="label" style="margin-top:0;flex:1"><div class="ttl" style="font-size:16px">${t}</div><div>${txt}</div><div class="cat">Cat. ${3+j} · ${cat}</div><div class="mini needs-audio"><button data-src="be" data-t="${k}" data-d="0.7">▶ Berlim</button><button data-src="ai" data-t="${k}" data-d="0.7">▶ IA</button></div></div></div>`;
+ const items=[['57.05','Fragmento 3a','57,0 s','Um estalo. Em Berlim, 14 dB acima do fundo. Na IA, não se distingue do chiado.','57'],
+              ['94.95','Fragmento 3b','95,0 s','Nada em Berlim. Na IA, um clique de 10 milésimos de segundo.','95'],
+              ['52.87','Fragmento 3c','52,9 s','Quase nada em Berlim. Na IA, um pico.','53']];
+ items.forEach(([k,cat,t,txt,f],j)=>{const w=document.createElement('div');w.style.marginTop='20px';
+  w.innerHTML=`<div style="display:flex;gap:12px;align-items:stretch"><div style="background:#fff;padding:8px;flex:0 0 150px;border:1px solid var(--rule)"><svg viewBox="0 0 150 90" width="100%"></svg></div><div class="label" style="margin-top:0;flex:1"><div class="ttl" style="font-size:16px">${t}</div><div>${txt}</div><div class="cat">Cat. ${3+j} · ${cat}</div><div class="mini"><button data-file="audio/acidente-${f}-berlim.mp3"><i>▶</i> Berlim</button><button class="ia" data-file="audio/acidente-${f}-ia.mp3"><i>▶</i> IA</button></div></div></div>`;
   box.appendChild(w);const s=w.querySelector('svg'),e=D.events[k],W=150,H=90,n=e.be.length,bw=W/n,half=H/2-4;
   [[e.be,'#151515',0],[e.ai,'#d8341c',H/2]].forEach(([arr,col,top])=>{const base=top+half+2;el('line',{x1:0,x2:W,y1:base,y2:base,stroke:'#e6e2da','stroke-width':.6},s);
    arr.forEach((v,i)=>{const h=Math.min(v,15)/15*half;el('rect',{x:i*bw,y:base-h,width:bw*0.75,height:h,fill:col},s)})})});})();
 
-// Áudio opcional: coloque audio/berlim.mp3 e audio/ia.mp3 nesta pasta para ativar os botões.
-(()=>{const A={be:new Audio('audio/berlim.mp3'),ai:new Audio('audio/ia.mp3')};let ok=0,stopT=null;
- for(const k in A){A[k].preload='metadata';A[k].addEventListener('loadedmetadata',()=>{if(++ok===2)document.querySelectorAll('.needs-audio').forEach(e=>e.classList.remove('needs-audio'))})}
- document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-src]');if(!b)return;
-  for(const k in A)A[k].pause();clearTimeout(stopT);
-  const a=A[b.dataset.src],d=parseFloat(b.dataset.d||0),t=parseFloat(b.dataset.t)-(d?d/2:0);
-  a.currentTime=Math.max(0,t);a.play();if(d)stopT=setTimeout(()=>a.pause(),d*1000)});})();
+// Um player para a página toda: um botão toca, outro clique pausa; trocar de botão troca o som.
+(()=>{const a=new Audio();a.preload='none';let cur=null;
+ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ const set=(b,on,clear)=>{b.classList.toggle('on',on);const ic=b.querySelector('b,i');if(ic)ic.textContent=on?'❚❚':'▶';const t=b.querySelector('.tm');if(t&&clear)t.textContent=''};
+ a.addEventListener('ended',()=>{if(cur)set(cur,false,true);cur=null});
+ a.addEventListener('timeupdate',()=>{const t=cur&&cur.querySelector('.tm');if(t)t.textContent=fmt(a.currentTime)});
+ document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-file]');if(!b)return;
+  if(cur===b){if(a.paused){a.play();set(b,true)}else{a.pause();set(b,false)}return}
+  if(cur)set(cur,false,true);cur=b;a.src=b.dataset.file;set(b,true);
+  a.play().catch(()=>{set(b,false,true);cur=null})});})();
 </script></body></html>"""
 html = html.replace("DATAJSON", DATA)
 open("/home/claude/music-lab/estudos/o-que-a-ia-ouviu-no-silencio/index.html", "w").write(html)

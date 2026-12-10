@@ -10,3 +10,6 @@ __pycache__/
 *.npz
 *.zip
 out/
+
+# Exceção pedida pelo autor: áudio de escuta da exposição Cage (removível a pedido dos detentores).
+!estudos/o-que-a-ia-ouviu-no-silencio/audio/*.mp3
