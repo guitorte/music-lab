@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital@0;1&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--wall:#f3f1ec;--ink:#151515;--mid:#6b6862;--rule:#cfcbc2;--ia:#d8341c}
+:root{--wall:#ffffff;--ink:#151515;--mid:#6b6862;--rule:#cfcbc2;--ia:#d8341c}
 *{box-sizing:border-box;margin:0;padding:0}
 body{max-width:560px;margin:0 auto;background:var(--wall);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
 section{padding:44px 24px 40px;position:relative}
@@ -23,7 +23,7 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
 .label .cat{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-top:4px}
 .ag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em;border:1px solid var(--ink);border-radius:999px;padding:3px 9px 3px 7px;margin-top:8px}
 .ag b{display:inline-flex;width:14px;height:14px;border-radius:50%;background:var(--ink);color:var(--wall);font-size:8px;align-items:center;justify-content:center}
-.plinth{background:#fff;padding:18px 14px 14px;margin-top:22px;box-shadow:0 1px 0 var(--rule)}
+.plinth{background:#fff;padding:18px 14px 14px;margin-top:22px;border:1px solid var(--rule)}
 .small{font-size:11px;color:var(--mid);letter-spacing:.02em}
 .plan{margin-top:26px;border:1px solid var(--ink)}
 .plan div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;border-top:1px solid var(--ink);font-size:14px}
@@ -96,9 +96,9 @@ h2{font-family:'Inter';font-weight:600;font-size:27px;line-height:1.12;letter-sp
   <div class="room"><span>Sala 4</span><span>O que faltava no original</span></div>
   <h2>Parte do que a IA acrescentou estava faltando na cópia de Berlim.</h2>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px">
-    <div><div style="background:#fff;padding:8px"><img src="img/espectro-berlim.png" alt="Espectrograma da gravação de Berlim, de 1 a 2 minutos" style="width:100%;display:block"></div>
+    <div><div style="background:#fff;padding:8px;border:1px solid var(--rule)"><img src="img/espectro-berlim.png" alt="Espectrograma da gravação de Berlim, de 1 a 2 minutos" style="width:100%;display:block"></div>
       <div class="label" style="margin-top:10px"><div class="ttl" style="font-size:15px">Espectrograma, Berlim</div><div>1'00"–2'00". Cópia MP3</div><div class="cat">Cat. 6</div></div></div>
-    <div><div style="background:#fff;padding:8px"><img src="img/espectro-ia.png" alt="Espectrograma da remasterização da IA, de 1 a 2 minutos" style="width:100%;display:block"></div>
+    <div><div style="background:#fff;padding:8px;border:1px solid var(--rule)"><img src="img/espectro-ia.png" alt="Espectrograma da remasterização da IA, de 1 a 2 minutos" style="width:100%;display:block"></div>
       <div class="label" style="margin-top:10px;border-color:var(--ia)"><div class="ttl" style="font-size:15px">Espectrograma, IA</div><div>1'00"–2'00". Remaster</div><div class="cat">Cat. 7</div></div></div>
   </div>
   <p class="wt" style="margin-top:20px">Grave embaixo, agudo em cima; quanto mais escuro, mais som. As áreas brancas da cópia de Berlim são agudos que o formato MP3 descartou para economizar dados, em 47% do silêncio. A IA preenche tudo até 20 kHz.</p>
@@ -126,7 +126,7 @@ wave('wb',D.wave_be,'#151515');wave('wa',D.wave_ai,'#d8341c');
               ['94.95','Fragmento 3b','95,0 s','Nada em Berlim. Na IA, um clique de 10 milésimos de segundo.'],
               ['52.87','Fragmento 3c','52,9 s','Quase nada em Berlim. Na IA, um pico.']];
  items.forEach(([k,cat,t,txt],j)=>{const w=document.createElement('div');w.style.marginTop='20px';
-  w.innerHTML=`<div style="display:flex;gap:12px;align-items:stretch"><div style="background:#fff;padding:8px;flex:0 0 150px"><svg viewBox="0 0 150 90" width="100%"></svg></div><div class="label" style="margin-top:0;flex:1"><div class="ttl" style="font-size:16px">${t}</div><div>${txt}</div><div class="cat">Cat. ${3+j} · ${cat}</div><div class="mini needs-audio"><button data-src="be" data-t="${k}" data-d="0.7">▶ Berlim</button><button data-src="ai" data-t="${k}" data-d="0.7">▶ IA</button></div></div></div>`;
+  w.innerHTML=`<div style="display:flex;gap:12px;align-items:stretch"><div style="background:#fff;padding:8px;flex:0 0 150px;border:1px solid var(--rule)"><svg viewBox="0 0 150 90" width="100%"></svg></div><div class="label" style="margin-top:0;flex:1"><div class="ttl" style="font-size:16px">${t}</div><div>${txt}</div><div class="cat">Cat. ${3+j} · ${cat}</div><div class="mini needs-audio"><button data-src="be" data-t="${k}" data-d="0.7">▶ Berlim</button><button data-src="ai" data-t="${k}" data-d="0.7">▶ IA</button></div></div></div>`;
   box.appendChild(w);const s=w.querySelector('svg'),e=D.events[k],W=150,H=90,n=e.be.length,bw=W/n,half=H/2-4;
   [[e.be,'#151515',0],[e.ai,'#d8341c',H/2]].forEach(([arr,col,top])=>{const base=top+half+2;el('line',{x1:0,x2:W,y1:base,y2:base,stroke:'#e6e2da','stroke-width':.6},s);
    arr.forEach((v,i)=>{const h=Math.min(v,15)/15*half;el('rect',{x:i*bw,y:base-h,width:bw*0.75,height:h,fill:col},s)})})});})();
