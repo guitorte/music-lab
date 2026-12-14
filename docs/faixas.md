@@ -31,6 +31,7 @@ Da conversa "Transcrição MIDI" (detalhes em `06-transcricao-midi.md`):
 | virada-dois, gnt ("A gente"), qne-maq | montagem MIDI + REMI; qne-maq com limpeza completa (904 → 719 notas) |
 | raio-x | bateria por peça, shaker real da VCSL no lugar do shaker da IA, master −13 LUFS; arquivos separados de instrumental e voz |
 | Virada no Diabo 1 | duas remasters; ruído de público no fim tratado com EQ M/S e fade |
+| Ela não tem noção (ref. "Miracle Man", Elvis Costello) | S chiado corrigido em 12 sílabas por casamento espectral (des/ex/noção); guitarra "serralheria" com curva de caixa + de-harsh dinâmico (leve/forte); versão "Costello": guitarra casada com a da referência, médio-grave da voz e 160 Hz do baixo cortados, voz −3,9 LU, guitarra à esquerda, master −12,5 LUFS / −2,8 dBTP, opção com slapback de 105 ms (1/16 a 143 bpm). Scripts em `arquivo/scripts-sessao-2026-12/ela-nao-tem-nocao/` |
 
 Preferências do autor que aparecem em todo o diário:
 - Voz integrada, não na frente demais.
