@@ -224,7 +224,14 @@ function removeTrack(id){
 // ---- Janelas ----
 function shut(){mn.hidden=rd.hidden=sp.hidden=true;bar()}
 function busy(){return !(mn.hidden&&rd.hidden&&sp.hidden)}
+var mid=-1;                                      // faixa do menu aberto
+// Número da faixa ou botão de três pontos sob o dedo: devolve a faixa, ou -1.
+function trigger(p){
+  var i=lane(p);if(i<0||p.x>=x+DW)return -1;
+  return !open||p.x>=CW||zoneOf(p)==='menu'?ord[i]:-1;
+}
 function menu(id,left){
+  mid=id;
   var i=ord.indexOf(id);mn.textContent='';
   function add(t,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){shut();f()};mn.appendChild(b)}
   if(TN<MAXT)add('Add track below',function(){addTrack(i+1)});
@@ -232,7 +239,7 @@ function menu(id,left){
   if(i>0)add('Move up',function(){reorder(function(){ord[i]=ord[i-1];ord[i-1]=id});commit('move track');say(tr[id].name+' is now in position '+i)});
   if(i<TN-1)add('Move down',function(){reorder(function(){ord[i]=ord[i+1];ord[i+1]=id});commit('move track');say(tr[id].name+' is now in position '+(i+2))});
   if(TN>1){add('Delete track',function(){removeTrack(id)});mn.lastChild.style.color='var(--text-danger)'}
-  tools=false;mn.hidden=false;bar();mn.style.width='170px';mn.style.left=(left===undefined?CW-176:left)+'px';mn.style.top=clamp(Y0+i*RH-sy+38,Y0+4,Y1-mn.offsetHeight-4)+'px';say(tr[id].name+' menu');
+  tools=false;mn.hidden=false;bar();mn.style.width='170px';mn.style.left=(left===undefined?CW-176:left)+'px';var h=mn.offsetHeight,y=Y0+i*RH-sy,t=y+38;if(t+h>Y1-4&&y+4-h>=Y0+4)t=y+4-h;mn.style.top=clamp(t,Y0+4,Math.max(Y0+4,Y1-h-4))+'px';say(tr[id].name+' menu');
 }
 function rename(id){rid=id;rd.hidden=false;$('ne').textContent='';ni.value=tr[id].name;ni.focus();ni.select()}
 function save(){var v=ni.value.trim();if(!v){$('ne').textContent='Enter a name first';ni.focus();return}tr[rid].name=v;commit('rename');shut();paint();draw();say('Renamed to '+v)}
@@ -433,7 +440,12 @@ function dots(){
 function track(p,n){var dt=n-lt;if(dt>0){vx=.6*(p.x-lx)/dt*1000+.4*vx;vy=.6*(p.y-ly)/dt*1000+.4*vy}lx=p.x;ly=p.y;lt=n}
 function begin(p,n){lx=p.x;ly=p.y;lt=n;vx=vy=0}
 function down(e){
-  if(busy()){if(rd.hidden)shut();return}
+  if(busy()){
+    // Com um menu de faixa aberto, tocar no botão de outra faixa troca de menu; em qualquer outro lugar, fecha.
+    if(!rd.hidden)return;
+    var was=mn.hidden?-1:mid;shut();if(was<0)return;
+    var to=trigger(loc(e));if(to<0||to===was)return;
+  }
   var p=loc(e),n=performance.now();tools=false;
   if(!P.size){
     stop();own=e.pointerId;s0=p;axis='';
@@ -450,6 +462,12 @@ function down(e){
   dots();e.preventDefault();
 }
 pad.addEventListener('pointerdown',down);
+// O navegador manda um clique depois de cada toque. Sem isto, ele cairia no menu que acabou de abrir sob o dedo.
+['touchstart','touchend'].forEach(function(t){pad.addEventListener(t,function(e){if(e.cancelable)e.preventDefault()},{passive:false})});
+// E um botão só vale se o toque também começou nele (cliques de teclado têm detail 0).
+var began=null;
+document.addEventListener('pointerdown',function(e){began=e.target},true);
+ph.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&e.detail&&!b.contains(began)){e.stopPropagation();e.preventDefault()}},true);
 // Um deslize que começa em cima do menu do clipe também rola a tela.
 var cp=null;
 cm.addEventListener('pointerdown',function(e){cp={id:e.pointerId,x:e.clientX,y:e.clientY}});
