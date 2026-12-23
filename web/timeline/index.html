@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#ececea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#333331" media="(prefers-color-scheme: dark)">
 <style>
-:root{color-scheme:light dark;--border:#dcdcdc;--border-strong:#a8a8a8;--border-stronger:#808080;--surface-0:#f0f0ee;--surface-1:#ffffff;--bg-neutral:#ececea;--text-primary:#141413;--text-secondary:#55544f;--text-muted:#76756f;--bg-accent:#cfe2f7;--border-accent:#2f74b8;--bg-success:#dcebc9;--border-success:#5a8a2a;--text-success:#27500a;--text-danger:#a32d2d}
+:root{--loop:#e8401c;color-scheme:light dark;--border:#dcdcdc;--border-strong:#a8a8a8;--border-stronger:#808080;--surface-0:#f0f0ee;--surface-1:#ffffff;--bg-neutral:#ececea;--text-primary:#141413;--text-secondary:#55544f;--text-muted:#76756f;--bg-accent:#cfe2f7;--border-accent:#2f74b8;--bg-success:#dcebc9;--border-success:#5a8a2a;--text-success:#27500a;--text-danger:#a32d2d}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--border:#3a3a38;--border-strong:#6a6a66;--border-stronger:#8a8a85;--surface-0:#1c1c1b;--surface-1:#262624;--bg-neutral:#333331;--text-primary:#f5f5f2;--text-secondary:#bdbcb5;--text-muted:#96958e;--bg-accent:#0c447c;--border-accent:#85b7eb;--bg-success:#27500a;--border-success:#97c459;--text-success:#dcefc4;--text-danger:#f09595}}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark;--border:#3a3a38;--border-strong:#6a6a66;--border-stronger:#8a8a85;--surface-0:#1c1c1b;--surface-1:#262624;--bg-neutral:#333331;--text-primary:#f5f5f2;--text-secondary:#bdbcb5;--text-muted:#96958e;--bg-accent:#0c447c;--border-accent:#85b7eb;--bg-success:#27500a;--border-success:#97c459;--text-success:#dcefc4;--text-danger:#f09595}
@@ -23,7 +23,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .bar button[aria-pressed=true]{background:var(--text-primary);color:var(--surface-1)}
 #st{flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--text-primary);line-height:1.25;margin:0}
 .reg{border-radius:8px;overflow:hidden}
+.lz{top:0;height:100%;background:var(--loop)}
+.lc{top:0;width:8px;height:8px;background:var(--loop)}
 .tag{left:5px;top:5px;font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;background:var(--text-primary);color:var(--surface-1)}
+.tag svg{display:inline-block!important;vertical-align:-1px;margin-right:2px}
 .cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk{font-size:12px;color:var(--text-muted);border-left:1px solid var(--border-stronger);padding-left:3px}
 .ms{width:38px;height:28px;border-radius:14px;font-size:13px;font-weight:500;line-height:28px;text-align:center}
@@ -32,10 +35,13 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #ph #cm:not([hidden]){display:flex}
 #cm button{font:inherit;font-size:15px;width:46px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:var(--text-primary);touch-action:none}
 #cm button+button{border-left:1px solid var(--border)}
-#cm #mu[aria-pressed=true]{background:var(--bg-neutral);box-shadow:inset 0 -3px var(--text-primary)}
+#cm #mu[aria-pressed=true],#cm #li[aria-pressed=true]{background:var(--bg-neutral);box-shadow:inset 0 -3px var(--text-primary)}
 #cm #sl{width:76px;font-weight:600;background:var(--text-primary);color:var(--surface-1)}
 #cm #sl[aria-disabled=true]{font-weight:400;background:var(--bg-neutral);color:var(--text-muted)}
 #cm button:focus-visible{outline-offset:-4px}
+#ph #lk:not([hidden]){display:flex;gap:8px;left:0;right:0;justify-content:center}
+#lk button{font:inherit;font-size:15px;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--border-strong);background:var(--surface-1);color:var(--text-primary);touch-action:manipulation}
+#lk #ld{background:var(--text-primary);color:var(--surface-1);font-weight:600}
 .bar button:disabled{opacity:.4}
 #ph .bar .ic{padding:0;width:44px;display:grid;place-items:center}
 #ph .bar #py{width:60px}
@@ -59,7 +65,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--border-accent);
 <div id="pl" style="width:1px;background:var(--text-primary)"></div>
 <svg id="fg" aria-hidden="true" style="position:absolute;left:0;top:0"></svg>
 <div id="pad"></div>
-<div id="cm" hidden><button id="de" type="button" aria-label="Delete"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5 5.5l.8 11h8.4l.8-11M8.4 8.5v5M11.6 8.5v5"/></svg></button><button id="mu" type="button" aria-label="Mute" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 8l4 4M17 8l-4 4"/></svg></button><button id="sl" type="button">Slice</button><button id="du" type="button" aria-label="Duplicate"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 4.2A1.7 1.7 0 0 0 11.500 3.500H5.200A1.700 1.700 0 0 0 3.500 5.200v6.300A1.700 1.700 0 0 0 4.200 13"/></svg></button></div>
+<div id="cm" hidden><button id="de" type="button" aria-label="Delete"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5 5.5l.8 11h8.4l.8-11M8.4 8.5v5M11.6 8.5v5"/></svg></button><button id="mu" type="button" aria-label="Mute" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 8l4 4M17 8l-4 4"/></svg></button><button id="sl" type="button">Slice</button><button id="du" type="button" aria-label="Duplicate"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 4.2A1.7 1.7 0 0 0 11.500 3.500H5.200A1.700 1.700 0 0 0 3.500 5.200v6.300A1.700 1.700 0 0 0 4.200 13"/></svg></button><button id="li" type="button" aria-label="Link" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.300 11.700a3.500 3.500 0 0 0 5 0l2.700-2.700a3.500 3.500 0 0 0-5-5l-1 1M11.700 8.300a3.500 3.500 0 0 0-5 0L4 11a3.500 3.500 0 0 0 5 5l1-1"/></svg></button></div>
+<div id="lk" hidden><button id="ul" type="button">Unlink all</button><button id="ld" type="button">Done</button></div>
 <div id="b1" class="bar"><button id="sn" type="button" aria-pressed="true">Snap: on</button><button id="se" type="button">Settings</button></div>
 <div id="b2" class="bar" style="border-top:1px solid var(--border)"><button id="mx" type="button" aria-pressed="false">Mixer</button><button id="un" type="button" disabled>Undo</button><button id="re" type="button" disabled>Redo</button><button id="ba" class="ic" type="button" aria-label="Back to start" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M3 3h2v12H3zM15 3v12L6 9z"/></svg></button><button id="py" class="ic" type="button" aria-label="Play" aria-pressed="false"><svg class="go1" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M4 2v14l12-7z"/></svg><svg class="go2" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg></button></div>
 <div id="mn" class="pop" hidden></div>
@@ -71,22 +78,28 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--border-accent);
 'use strict';
 function $(i){return document.getElementById(i)}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-var ph=$('ph'),pad=$('pad'),dr=$('dr'),dri=$('dri'),tl=$('tl'),rul=$('rul'),pl=$('pl'),z=$('z'),fg=$('fg'),stx=$('st'),mn=$('mn'),rd=$('rd'),sp=$('sp'),ni=$('ni'),cm=$('cm'),sl=$('sl');
+var ph=$('ph'),pad=$('pad'),dr=$('dr'),dri=$('dri'),tl=$('tl'),rul=$('rul'),pl=$('pl'),z=$('z'),fg=$('fg'),stx=$('st'),mn=$('mn'),rd=$('rd'),sp=$('sp'),ni=$('ni'),cm=$('cm'),lk=$('lk'),sl=$('sl');
 var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- Medidas, em dp (1 dp = 1 px de CSS). Mude aqui para experimentar proporções. ----
-var TB=50,RU=24,RH=84,ST=56,BB=56,TN=7;          // barra de topo, régua, faixa, coluna lateral, barras de baixo, nº de faixas
+var TB=50,RU=24,RH=84,ST=56,BB=56;               // barra de topo, régua, faixa, coluna lateral, barras de baixo
+var ADD=56,MAXT=32;                              // linha de adicionar faixa; máximo de faixas
 var LO=.15,HI=8,BEAT=20;                         // zoom mínimo e máximo; largura de um tempo no zoom 1
 var SLOP=5,AXIS=10,PULL=56,EDGE=28,SPEED=200;    // folga do toque, trava de eixo, puxão da gaveta, borda e velocidade da rolagem automática
 var LIFT=400,TWICE=300,TAU=390;                  // segurar para levantar a faixa, toque duplo, deslize após soltar (ms)
 var MENU=40,GAP=8;                               // altura do menu do clipe e distância até ele
 var BPM=120;                                     // andamento do play simulado
+var GRIP=30;                                     // largura do toque nas bordas do loop
 var hold=150;                                    // segurar antes de o clipe poder mover (ms)
 var Y0=TB+RU,CH=RH-2,UNITY=Math.sqrt(.5),R=Math.log(HI/LO);
+var TN=0;                                        // nº de faixas, atualizado em rebuild()
 var W,H,LH,Y1,C,DW,CL,CW,SX,SW,PX,SY,maxY;
 
 // ---- Estado ----
 var off=0,sy=0,open=false,x=0,zm=.5,sel=-1,snap=true,L,ord,tr,rows=[];
+var loop=null;                                   // zona de loop: {s, e, on} em tempos, ou null
+var linking=false,lg=0;                          // modo de vincular clipes e o grupo em edição
+var rt=-1e9,rx=0;                                // último toque na régua, para o toque duplo
 function seed(){
   L=[[0,0,16],[1,4,12],[2,8,20],[3,0,8],[4,12,16],[5,2,12],[6,16,16]].map(function(c){return{t:c[0],s:c[1],e:c[1]+c[2],o:c[1],n:c[2],k:c[0]}});
   ord=[0,1,2,3,4,5,6];
@@ -107,7 +120,7 @@ function travel(from,to,word){
   if(P.size||!from.length)return;
   tools=false;shut();stop();
   var e=from.pop(),d=JSON.parse(e.s);to.push({s:base,sel:sel,what:e.what});
-  L=d.L;ord=d.ord;tr=d.tr;off=Math.min(off,end());sel=baseSel=e.sel;base=e.s;place();draw();buttons();say(word+': '+e.what);
+  L=d.L;ord=d.ord;tr=d.tr;off=Math.min(off,end());sel=baseSel=e.sel;base=e.s;if(ord.length!==TN)rebuild();else place();draw();buttons();say(word+': '+e.what);
 }
 // Gesto em curso
 var P=new Map(),mode='',own=null,a=null,b2=null,s0,t0=0,last=-1e9,lx=0,ly=0,lt=0,vx=0,vy=0,d0=1,z0=1,m=null,raf=0,D=null,ghost=null,lp=null,ar=0,g=null,T=null,ht=0,ctl='',tapK='',tapT=0,val=0,rid=0,at=0,gliding=false,scrub=false,on=false,was=0,tools=false,tipX=0,armed=false,axis='',A=null;
@@ -118,10 +131,14 @@ function at0(e,t,h){e.style.top=t+'px';e.style.height=h+'px'}
 function layout(){
   W=ph.clientWidth;H=ph.clientHeight;Y1=H-BB*2;LH=Math.max(RH,Y1-Y0);C=W/2;
   DW=W<600?W:400;CL=ST-DW;CW=DW-ST-2;SX=18;SW=CW-SX-92;PX=CW-34;SY=CH-26;
-  maxY=Math.max(0,RH*TN+24-LH);sy=clamp(sy,0,maxY);
   at0($('tb'),0,TB);at0(rul,TB,RU);at0(tl,Y0,LH);at0(dr,Y0,LH);dr.style.width=DW+'px';at0(pl,Y0,LH);pl.style.left=C+'px';
-  at0($('b1'),Y1,BB);at0($('b2'),Y1+BB,BB);at0(pad,TB,RU+LH);fg.setAttribute('width',W);fg.setAttribute('height',H);
+  at0($('b1'),Y1,BB);lk.style.top=Y1-56+'px';at0($('b2'),Y1+BB,BB);at0(pad,TB,RU+LH);fg.setAttribute('width',W);fg.setAttribute('height',H);
   var pw=Math.min(W-32,360);[rd,sp].forEach(function(e){e.style.width=pw+'px';e.style.left=(W-pw)/2+'px';e.style.top=Y0+32+'px'});
+  rebuild();dr.style.transition='none';put(open?0:CL);draw();
+}
+// Refaz os cartões e as medidas que dependem do número de faixas.
+function rebuild(){
+  TN=ord.length;maxY=Math.max(0,RH*TN+ADD+16-LH);sy=clamp(sy,0,maxY);
   dri.textContent='';rows=[];
   for(var i=0;i<TN;i++){
     var r=el(dri,'','left:0;top:0;width:'+DW+'px;height:'+CH+'px'),c=r.card=el(r,'','left:0;top:0;width:'+CW+'px;height:'+CH+'px;border-radius:5px');
@@ -132,7 +149,12 @@ function layout(){
     r.no=el(r,'','right:0;top:0;width:'+ST+'px;height:'+CH+'px;background:var(--surface-0);border:1px solid var(--border);font-size:14px;text-align:center;line-height:'+(CH-2)+'px');
     rows.push(r);
   }
-  dr.style.transition='none';put(open?0:CL);place(true);draw();
+  if(TN<MAXT){
+    var q=el(dri,'','left:0;top:'+TN*RH+'px;width:'+DW+'px;height:'+(ADD-2)+'px');
+    el(q,'','left:0;top:0;width:'+CW+'px;height:'+(ADD-2)+'px;border-radius:5px;border:1px dashed var(--border-strong);color:var(--text-secondary);font-size:15px;line-height:'+(ADD-4)+'px;padding-left:14px','+  Add track');
+    el(q,'','right:0;top:0;width:'+ST+'px;height:'+(ADD-2)+'px;background:var(--surface-0);border:1px dashed var(--border-strong);color:var(--text-primary);font-size:24px;text-align:center;line-height:'+(ADD-6)+'px','+');
+  }
+  place(true);
 }
 
 // ---- Textos ----
@@ -178,16 +200,52 @@ function tapCard(){
   paint();draw();
 }
 
+// Toque no número da faixa abre o menu dela; toque no + cria uma faixa no fim.
+function tapSide(){
+  var i=spot(s0);
+  if(i>=0&&i<TN)menu(ord[i],open?CW-176:ST+6);
+  else if(i===TN&&s0.y<Y0+TN*RH-sy+ADD)addTrack(TN);
+}
+
+// ---- Adicionar e remover faixas ----
+function insert(p){
+  var n=TN+1;while(tr.some(function(t){return t.name==='Track '+n}))n++;
+  tr.push({name:'Track '+n,vol:UNITY,pan:0,mute:false,solo:false});ord.splice(p,0,tr.length-1);
+  L.forEach(function(c){if(c.t>=p)c.t++});rebuild();return tr[ord[p]].name;
+}
+function addTrack(p){
+  if(TN>=MAXT){say('Limit reached: '+MAXT+' tracks');return}
+  var n=insert(p);tools=false;stop();commit('add track');
+  sy=clamp(sy,Math.max(0,(p+1)*RH+8-LH),Math.max(0,p*RH));sy=clamp(sy,0,maxY);place(true);draw();say(n+' added at position '+(p+1));
+}
+// Apagar uma faixa leva os clipes dela. Os índices de tr acima dela descem um.
+function removeTrack(id){
+  var i=ord.indexOf(id),c=L[sel],n=L.length,name=tr[id].name;
+  L=L.filter(function(o){return o.t!==i});n-=L.length;L.forEach(function(o){if(o.t>i)o.t--});
+  ord.splice(i,1);tr.splice(id,1);ord=ord.map(function(v){return v>id?v-1:v});
+  sel=c?L.indexOf(c):-1;tools=false;stop();rebuild();commit('delete track');draw();
+  say(name+' deleted'+(n?' with '+n+(n>1?' clips':' clip'):'')+': Undo brings it back');
+}
+
 // ---- Janelas ----
-function shut(){mn.hidden=rd.hidden=sp.hidden=true;bar()}
+function shut(){mn.hidden=rd.hidden=sp.hidden=true;lk.hidden=!linking;bar()}
 function busy(){return !(mn.hidden&&rd.hidden&&sp.hidden)}
-function menu(id){
+var mid=-1;                                      // faixa do menu aberto
+// Número da faixa ou botão de três pontos sob o dedo: devolve a faixa, ou -1.
+function trigger(p){
+  var i=lane(p);if(i<0||p.x>=x+DW)return -1;
+  return !open||p.x>=CW||zoneOf(p)==='menu'?ord[i]:-1;
+}
+function menu(id,left){
+  mid=id;
   var i=ord.indexOf(id);mn.textContent='';
   function add(t,f){var b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=function(){shut();f()};mn.appendChild(b)}
+  if(TN<MAXT)add('Add track below',function(){addTrack(i+1)});
   add('Rename',function(){rename(id)});
   if(i>0)add('Move up',function(){reorder(function(){ord[i]=ord[i-1];ord[i-1]=id});commit('move track');say(tr[id].name+' is now in position '+i)});
   if(i<TN-1)add('Move down',function(){reorder(function(){ord[i]=ord[i+1];ord[i+1]=id});commit('move track');say(tr[id].name+' is now in position '+(i+2))});
-  mn.hidden=false;bar();mn.style.width='170px';mn.style.left=(CW-176)+'px';mn.style.top=clamp(Y0+i*RH-sy+38,Y0+4,Y1-mn.offsetHeight-4)+'px';say(tr[id].name+' menu');
+  if(TN>1){add('Delete track',function(){removeTrack(id)});mn.lastChild.style.color='var(--text-danger)'}
+  tools=false;mn.hidden=false;bar();mn.style.width='170px';mn.style.left=(left===undefined?CW-176:left)+'px';var h=mn.offsetHeight,y=Y0+i*RH-sy,t=y+38;if(t+h>Y1-4&&y+4-h>=Y0+4)t=y+4-h;mn.style.top=clamp(t,Y0+4,Math.max(Y0+4,Y1-h-4))+'px';say(tr[id].name+' menu');
 }
 function rename(id){rid=id;rd.hidden=false;$('ne').textContent='';ni.value=tr[id].name;ni.focus();ni.select()}
 function save(){var v=ni.value.trim();if(!v){$('ne').textContent='Enter a name first';ni.focus();return}tr[rid].name=v;commit('rename');shut();paint();draw();say('Renamed to '+v)}
@@ -199,26 +257,42 @@ function wave(c,w,left,ink){
   for(var q=Math.ceil((from-c.o)/st)*st;c.o+q<to;q+=st){var X=(c.o+q-c.s)*b;if(left+X<-4||left+X>W+4)continue;var r=Math.abs(Math.sin(q*12.9898+c.k*78.233)*43758.5453)%1,k=4+(my-8)*r*(.45+.55*Math.abs(Math.sin(q*.7+c.k)));d+='M'+X.toFixed(1)+' '+(my-k).toFixed(1)+'V'+(my+k).toFixed(1)}
   return '<svg width="'+Math.max(1,w)+'" height="'+h+'"><path d="'+d+'" stroke="'+ink+'" stroke-width="1.5" fill="none"/></svg>';
 }
-function box(c,left,top,on){var q=c.m||silent(ord[c.t]),ink=q?'var(--text-muted)':'var(--border-accent)',w=Math.max(3,(c.e-c.s)*bt()),n=el(tl,'reg','left:'+left+'px;width:'+w+'px;top:'+top+'px;height:'+CH+'px;background:'+(q?'var(--bg-neutral)':'var(--bg-accent)')+';border:'+(on?'2px solid var(--text-primary)':'1px solid '+ink));n.innerHTML=wave(c,w,left,ink);if(c.m){if(!on)n.style.borderStyle='dashed';n.firstChild.style.opacity=.45;if(w>=24)el(n,'tag','left:'+Math.max(5,ST+5-left)+'px',w<64?'M':'Muted')}return w}
+var CHAIN='<svg width="11" height="11" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.300 11.700a3.500 3.500 0 0 0 5 0l2.700-2.700a3.500 3.500 0 0 0-5-5l-1 1M11.700 8.300a3.500 3.500 0 0 0-5 0L4 11a3.500 3.500 0 0 0 5 5l1-1"/></svg>';
+function box(c,left,top,on){var q=c.m||silent(ord[c.t]),ink=q?'var(--text-muted)':'var(--border-accent)',w=Math.max(3,(c.e-c.s)*bt()),n=el(tl,'reg','left:'+left+'px;width:'+w+'px;top:'+top+'px;height:'+CH+'px;background:'+(q?'var(--bg-neutral)':'var(--bg-accent)')+';border:'+(on?'2px solid var(--text-primary)':'1px solid '+ink));n.innerHTML=wave(c,w,left,ink);if(c.m){if(!on)n.style.borderStyle='dashed';n.firstChild.style.opacity=.45;if(w>=24)el(n,'tag','left:'+Math.max(5,ST+5-left)+'px',w<64?'M':'Muted')}
+  var linked=c.g&&mates(c).length,near=!on&&linked&&(linking?c.g===lg:sel>=0&&L[sel].g===c.g);
+  if(near)n.style.border='2px solid var(--border-accent)';
+  if(linking&&!on&&c.g!==lg)n.style.opacity=.45;
+  if(linked&&w>=30)el(n,'tag','top:auto;bottom:5px;left:'+Math.max(5,ST+5-left)+'px').innerHTML=CHAIN+letter(c.g);
+  return w;
+}
 function draw(){
   var b=bt(),o=C-off*b;tl.textContent='';rul.textContent='';
   ord.forEach(function(id,i){el(tl,'cut','left:'+(o-C+ST+8)+'px;top:'+(i*RH-sy+CH/2-11)+'px;width:'+(C-ST-16)+'px;height:22px;line-height:22px;font-size:14px;color:'+(silent(id)?'var(--text-muted)':'var(--text-secondary)'),tr[id].name)});
-  L.forEach(function(c,i){if(i!==sel)box(c,o+c.s*b,c.t*RH-sy,false)});
+  L.forEach(function(c,i){var y=c.t*RH-sy,X=o+c.s*b;if(i!==sel&&y<LH&&y>-RH&&X<W&&o+c.e*b>0)box(c,X,y,false)});
   if(sel>=0){
     var c=L[sel],X=o+c.s*b,y=c.t*RH-sy,w=box(c,X,y,true);
+    if(ghost&&ghost.fresh)el(tl,'','left:'+ST+'px;right:0;top:'+(TN*RH-sy)+'px;height:'+CH+'px;border:2px dashed var(--border-accent);border-radius:8px;font-size:14px;color:var(--text-secondary);line-height:'+(CH-4)+'px;padding-left:10px','New track');
+    if(ghost)D.m.forEach(function(q){box(q.c,o+(q.s+ghost.s-D.s)*b,(q.t-D.t)*RH+ghost.y-CH/2-sy,false)});
     if(ghost){X=o+ghost.s*b;y=ghost.y-CH/2-sy;box(c,X,y,true)}
     if(mode==='move'||armed)el(tl,'','left:'+X+'px;width:'+w+'px;top:0;height:'+LH+'px;background:var(--text-primary);opacity:.12');
     if(mode==='trim')el(tl,'','left:'+(D.h==='l'?X:X+w)+'px;width:1px;top:0;height:'+LH+'px;background:var(--text-primary);opacity:.45');
     if(!on)[X,X+w].forEach(function(q){el(tl,'','left:'+(q-10)+'px;top:'+(y+CH/2-10)+'px;width:20px;height:20px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)')});
   }
+  if(loop){
+    var l0=o+loop.s*b,l1=o+loop.e*b;
+    el(rul,'lz','left:'+l0+'px;width:'+(l1-l0)+'px;opacity:'+(loop.on?.5:.2));
+    if(loop.on)[[l0,'0 0,100% 0,0 100%',0],[l1,'0 0,100% 0,100% 100%',1]].forEach(function(q){el(rul,'lz','left:'+(q[0]-q[2]*2)+'px;width:2px');el(rul,'lc','left:'+(q[0]-q[2]*8)+'px;clip-path:polygon('+q[1]+')')});
+    if(mode==='edge')el(tl,'','left:'+(g.rule==='s'?l0:l1)+'px;width:1px;top:0;height:'+LH+'px;background:var(--loop)');
+  }
   var bw=b*4,n=Math.floor(32/bw)+1;if(n>1&&n%2)n++;
-  for(var k=Math.max(0,Math.floor(-o/bw/n)*n);o+k*bw<W;k+=n)el(rul,'tk','left:'+(o+k*bw)+'px;top:0;height:'+RU+'px;line-height:'+(RU-3)+'px',String(k+1));
+  for(var k=Math.max(0,Math.floor(-o/bw/n)*n);o+k*bw<W;k+=n)el(rul,'tk',(loop&&k*4>=loop.s&&k*4<loop.e?'color:var(--text-primary);border-color:var(--text-primary);':'')+'left:'+(o+k*bw)+'px;top:0;height:'+RU+'px;line-height:'+(RU-3)+'px',String(k+1));
   z.value=100*Math.log(zm/LO)/R;$('zo').textContent=zm.toFixed(2)+'x, one bar is '+Math.round(80*zm)+' dp wide';
   bar();
+  lk.hidden=!linking||busy();
 }
 function stop(){cancelAnimationFrame(raf);gliding=scrub=false}
 function put(v){x=clamp(v,CL,0);dr.style.transform='translateX('+x+'px)';pl.style.opacity=DW===W&&(x-CL)/(-CL)>.5?0:1}
-function settle(o){open=o;tools=false;bar();$('mx').setAttribute('aria-pressed',o);dr.style.transition=still?'none':'transform .4s cubic-bezier(.2,.8,.2,1)';put(o?0:CL);say(o?'Mixer open: try the controls, or hold a track':'Mixer closed')}
+function settle(o){endLink();open=o;tools=false;bar();$('mx').setAttribute('aria-pressed',o);dr.style.transition=still?'none':'transform .4s cubic-bezier(.2,.8,.2,1)';put(o?0:CL);say(o?'Mixer open: try the controls, or hold a track':'Mixer closed')}
 function pan(dx,dy){if(dx)off=clamp(off-dx/bt(),0,end());if(dy){sy=clamp(sy-dy,0,maxY);dri.style.transform='translateY('+(-sy)+'px)'}draw()}
 function glide(gx,gy){
   if(Math.abs(gx)<60)gx=0;if(Math.abs(gy)<60)gy=0;if(still||(!gx&&!gy))return;
@@ -239,8 +313,8 @@ function end(){return Math.max(90,last1()+16)}
 function play(){
   if(on||P.size)return;
   if(!L.length){say('Nothing to play: Undo brings the clips back');return}
-  shut();stop();if(off>=last1())off=0;
-  on=true;tools=false;was=performance.now();lamp();draw();say('Playing, no sound: clips are locked');requestAnimationFrame(tick);
+  endLink();shut();stop();if(!looping()&&off>=last1())off=0;
+  on=true;tools=false;was=performance.now();lamp();draw();say(looping()?'Playing the loop, no sound: clips are locked':'Playing, no sound: clips are locked');requestAnimationFrame(tick);
 }
 function halt(t){if(!on)return;on=false;lamp();draw();say(t)}
 function lamp(){var b=$('py');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause':'Play')}
@@ -248,28 +322,82 @@ function tick(n){
   if(!on)return;
   var d=clamp(n-was,0,100)/1000*BPM/60,z=last1();was=n;
   if(!scrub&&!(mode==='scroll'&&axis&&axis!=='y')){
+    if(looping()){
+      // Só a zona toca: fora dela, volta ao início; no fim, recomeça sem perder o resto do passo.
+      if(off<loop.s-1e-6||off>=loop.e)off=loop.s;else{off+=d;if(off>=loop.e)off=loop.s+(off-loop.e)%(loop.e-loop.s)}
+      draw();requestAnimationFrame(tick);return;
+    }
     if(off+d>=z){off=Math.max(off,z);halt('End of the song');return}
     off+=d;draw();
   }
   requestAnimationFrame(tick);
 }
 
+// ---- Zona de loop (na régua) ----
+// Toque duplo fora dela cria uma zona de um compasso; dentro, remove. Um toque liga e desliga.
+function looping(){return !!loop&&loop.on}
+function loopAt(p){
+  if(!loop)return '';
+  var l=C+(loop.s-off)*bt(),q=C+(loop.e-off)*bt(),h=Math.min(GRIP,q-l)/2;
+  if(loop.on&&Math.abs(p.x-l)<=h)return 's';
+  if(loop.on&&Math.abs(p.x-q)<=h)return 'e';
+  return p.x>=l&&p.x<=q?'in':'';
+}
+function loopTwice(p){
+  if(g.rule){loop=null;say('Loop removed')}
+  else{var k=Math.floor(beat(p.x)/4)*4;if(k<0)return;loop={s:k,e:k+4,on:true};say('Loop on bar '+(k/4+1)+': drag its edges, tap to turn off')}
+  draw();
+}
+function loopTap(){if(!g.rule||!loop)return;loop.on=!loop.on;draw();say(loop.on?'Loop on: play repeats only this part':'Loop off: tap it to turn it on')}
+function loopEdge(p){
+  var least=snap?1:.25,v=grid(D.v+beat(p.x)-D.b);lp=p;
+  if(g.rule==='s')loop.s=clamp(v,0,loop.e-least);else loop.e=Math.max(v,loop.s+least);
+  draw();say('Loop from bar '+(Math.floor(loop.s/4+1e-6)+1)+', '+(+((loop.e-loop.s)/4).toFixed(2))+' bars long');
+}
+
+// ---- Clipes vinculados ----
+// c.g é o número do grupo. Vinculados se movem juntos; as outras ações valem só para o clipe tocado.
+// Um grupo com um clipe só conta como sem vínculo.
+function mates(c){return c&&c.g?L.filter(function(o){return o!==c&&o.g===c.g}):[]}
+function letter(g){return g>26?letter(Math.floor((g-1)/26))+letter((g-1)%26+1):String.fromCharCode(64+g)}
+function count(g){return L.filter(function(o){return o.g===g}).length}
+function startLink(){
+  var c=L[sel];if(!c)return;
+  if(mates(c).length)lg=c.g;else{lg=1;while(count(lg)>1||(count(lg)&&c.g!==lg))lg++}
+  linking=true;tools=false;draw();say(count(lg)>1?count(lg)+' clips in group '+letter(lg)+': tap to add or remove':'Tap the clips to link to this one');
+}
+function tapLink(p){
+  var i=hit(p),c=L[i];if(!c)return;
+  if(i===sel&&count(lg)<2){say('This is the first clip: tap the others');return}
+  if(c.g===lg)delete c.g;else{if(!count(lg)&&L[sel])L[sel].g=lg;c.g=lg}
+  commit(c.g?'link clip':'unlink clip');draw();var n=count(lg);say(n>1?n+' clips linked in group '+letter(lg):'No clips linked');
+}
+function endLink(){
+  if(!linking)return;linking=false;var n=count(lg);draw();
+  say(n>1?'Linked: drag one and '+(n>2?'all '+n:'both')+' move together':'No clips linked');
+}
+function unlinkAll(){L.forEach(function(c){if(c.g===lg)delete c.g});commit('unlink');endLink()}
+
 // ---- Clipes ----
 function loc(e){var r=ph.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 function beat(X){return(X-C)/bt()+off}
 function lane(p){var i=Math.floor((p.y-Y0+sy)/RH);return p.y>=Y0&&i>=0&&i<TN?i:-1}
+// Como lane(), mas abaixo da última faixa devolve TN: o lugar de uma faixa nova.
+function spot(p){var i=Math.floor((p.y-Y0+sy)/RH);return p.y<Y0?-1:i<TN?i:TN<MAXT?TN:-1}
 function hit(p){var t=lane(p),q=beat(p.x);if(t<0)return -1;if(sel>=0&&L[sel].t===t&&q>=L[sel].s&&q<=L[sel].e)return sel;for(var i=L.length-1;i>=0;i--)if(L[i].t===t&&q>=L[i].s&&q<=L[i].e)return i;return -1}
 function grip(p){if(sel<0)return '';var c=L[sel];if(p.y<Y0||Math.abs(p.y-Y0+sy-c.t*RH-CH/2)>20)return '';if(Math.abs(p.x-C-(c.e-off)*bt())<=20)return 'r';if(Math.abs(p.x-C-(c.s-off)*bt())<=20)return 'l';return ''}
 function grid(v){return snap?Math.round(v):v}
 function arm(){if(mode!=='press')return;armed=true;draw();say('Clip ready: drag it')}
 function disarm(){clearTimeout(at);if(armed){armed=false;draw()}}
-function grab(kind){var c=L[sel];mode=kind;D={h:g.h,s:c.s,e:c.e,o:c.o,t:c.t,b:beat(s0.x)};watch(s0);if(kind==='trim')say('Trimming the '+(g.h==='l'?'start':'end'))}
+function grab(kind){var c=L[sel];mode=kind;D={h:g.h,s:c.s,e:c.e,o:c.o,t:c.t,b:beat(s0.x)};
+  D.m=(kind==='move'?mates(c):[]).map(function(q){return{c:q,s:q.s,e:q.e,o:q.o,t:q.t}});
+  D.lo=c.s;D.top=D.low=c.t;D.m.forEach(function(q){D.lo=Math.min(D.lo,q.s);D.top=Math.min(D.top,q.t);D.low=Math.max(D.low,q.t)});watch(s0);if(kind==='trim')say('Trimming the '+(g.h==='l'?'start':'end'))}
 // Corte: sempre no playhead, sem grade. A metade da direita fica selecionada.
 // As duas metades guardam o áudio inteiro (o, n), então o trim recupera o que ficou escondido.
 function can(){var c=L[sel];return !!c&&off>c.s&&off<c.e}
 function slice(){
   if(!can()){say('Put the clip under the line first, then slice');return}
-  var c=L[sel];L.push({t:c.t,s:off,e:c.e,o:c.o,n:c.n,k:c.k});L[L.length-1].m=c.m;c.e=off;sel=L.length-1;commit('slice');draw();
+  var c=L[sel];L.push({t:c.t,s:off,e:c.e,o:c.o,n:c.n,k:c.k});L[L.length-1].m=c.m;L[L.length-1].g=c.g;c.e=off;sel=L.length-1;commit('slice');draw();
   say('Sliced at the line: right half selected');
 }
 // Mute só deste clipe: vale por cima do mute e do solo da faixa. O corte e a cópia herdam.
@@ -291,27 +419,62 @@ function twin(){
 // O menu abre com o Slice, a ação mais comum, na altura horizontal do toque.
 // O menu do clipe só abre com um toque no clipe. Tocar, rolar ou dar zoom na timeline fecha; não volta sozinho.
 function bar(){
-  var c=L&&L[sel],y=c?c.t*RH-sy:0,ok=tools&&!!c&&!on&&!P.size&&!gliding&&!open&&!busy()&&y+CH>0&&y<LH;
+  var c=L&&L[sel],y=c?c.t*RH-sy:0,ok=tools&&!linking&&!!c&&!on&&!P.size&&!gliding&&!open&&!busy()&&y+CH>0&&y<LH;
   var l=c?Math.max(ST,C+(c.s-off)*bt()):0,q=c?Math.min(W,C+(c.e-off)*bt()):0;
   cm.hidden=!(ok&&q>l);if(cm.hidden)return;
-  sl.setAttribute('aria-disabled',!can());$('mu').setAttribute('aria-pressed',!!c.m);
+  sl.setAttribute('aria-disabled',!can());$('mu').setAttribute('aria-pressed',!!c.m);$('li').setAttribute('aria-pressed',mates(c).length>0);
   var w=cm.offsetWidth,top=y+CH+GAP;
   if(top+MENU>LH-4)top=y-GAP-MENU;
   cm.style.left=clamp(tipX-sl.offsetLeft-sl.offsetWidth/2,4,W-w-4)+'px';cm.style.top=Y0+clamp(top,4,LH-MENU-4)+'px';
 }
-function shift(c,ns){var k=ns-D.s;c.s=D.s+k;c.e=D.e+k;c.o=D.o+k}
+// Leva o clipe e os vinculados k tempos adiante. Nenhum deles passa do início da música.
+function slide(v){
+  var k=Math.max(-D.lo,grid(v)-D.s);
+  [{c:L[sel],s:D.s,e:D.e,o:D.o}].concat(D.m).forEach(function(q){q.c.s=q.s+k;q.c.e=q.e+k;q.c.o=q.o+k});
+}
 function apply(p){
   var c=L[sel],d=beat(p.x)-D.b,least=snap?1:.25;lp=p;
   if(mode==='trim'){if(D.h==='r')c.e=Math.max(c.s+least,grid(D.e+d));else c.s=clamp(grid(D.s+d),Math.max(0,D.o),c.e-least)}
-  else{var t=lane(p);if(t===D.t){ghost=null;shift(c,Math.max(0,grid(D.s+d)));say('Moving in time')}
-  else{ghost={s:Math.max(0,D.s+d),y:p.y-Y0+sy};say(t<0?'No track here: it stays on '+tr[ord[D.t]].name:'Release to drop on '+tr[ord[t]].name)}}
+  else{var t=spot(p);if(t===D.t){ghost=null;slide(D.s+d);say(D.m.length?'Moving '+(D.m.length+1)+' linked clips':'Moving in time')}
+  else{ghost={s:D.s+Math.max(-D.lo,d),y:p.y-Y0+sy,fresh:t===TN};say(t<0?'No track here: it stays on '+tr[ord[D.t]].name:t===TN?'Release to drop on a new track':'Release to drop on '+tr[ord[t]].name)}}
   draw();
+}
+// Sobreposição: o clipe que acabou de ser movido ou esticado ganha. O de baixo é aparado,
+// dividido em dois (se sobrar dos dois lados) ou removido (se ficar todo coberto).
+// list: os clipes que ganham. Eles não se aparam entre si.
+function carve(list){
+  var E=1e-6,cut=0,gone=0,main=L[sel];
+  list.forEach(function(c){
+    var out=[];
+    L.forEach(function(o){
+      if(list.indexOf(o)>=0||o.t!==c.t||o.e<=c.s+E||o.s>=c.e-E){out.push(o);return}
+      var l=o.s<c.s-E,q=o.e>c.e+E;
+      if(!l&&!q){gone++;return}
+      cut++;out.push(o);
+      if(l&&q)out.push({t:o.t,s:c.e,e:o.e,o:o.o,n:o.n,k:o.k,m:o.m,g:o.g});
+      if(l)o.e=c.s;else o.s=c.e;
+    });
+    L=out;
+  });
+  sel=L.indexOf(main);
+  return cut||gone?'. Underneath: '+(cut?cut+' trimmed':'')+(cut&&gone?', ':'')+(gone?gone+' removed':''):'';
 }
 function drop(ok,p){
   var c=L[sel],k=mode;
-  if(!ok){c.s=D.s;c.e=D.e;c.o=D.o;c.t=D.t;say('Cancelled')}
-  else if(k==='trim')say('Trimmed: drag the dot back to restore it');
-  else{if(ghost){var t=lane(p);shift(c,Math.max(0,grid(ghost.s)));if(t>=0)c.t=t}say('Clip on '+tr[ord[c.t]].name)}
+  if(!ok){[{c:c,s:D.s,e:D.e,o:D.o,t:D.t}].concat(D.m).forEach(function(q){q.c.s=q.s;q.c.e=q.e;q.c.o=q.o;q.c.t=q.t});say('Cancelled')}
+  else if(k==='trim')say('Trimmed: drag the dot back to restore it'+carve([c]));
+  else{
+    if(ghost){
+      slide(ghost.s);
+      var t=spot(p);
+      if(t>=0){
+        // Vinculados mudam o mesmo número de faixas. Só soltar abaixo da última cria faixas novas.
+        var n=t-D.t;if(t===TN)while(TN-1<D.low+n&&TN<MAXT)insert(TN);
+        n=clamp(n,-D.top,TN-1-D.low);c.t=D.t+n;D.m.forEach(function(q){q.c.t=q.t+n});
+      }
+    }
+    say((D.m.length?D.m.length+1+' linked clips moved':'Clip on '+tr[ord[c.t]].name)+carve([c].concat(D.m.map(function(q){return q.c}))));
+  }
   D=ghost=A=null;mode='done';draw();
 }
 // Rolagem automática: só começa quando o dedo ENTRA na borda, não se já nasceu nela.
@@ -319,11 +482,11 @@ function zx(p){return p.x<ST+EDGE?-1:p.x>W-EDGE?1:0}
 function zy(p){return p.y<Y0+EDGE?-1:p.y>Y1-EDGE?1:0}
 function watch(p){A={x:zx(p),y:zy(p),vx:0,vy:0}}
 function edges(p){
-  var i=zx(p),j=zy(p);if(mode==='lift')i=A.x;if(mode==='trim')j=A.y;
+  var i=zx(p),j=zy(p);if(mode==='lift')i=A.x;if(mode==='trim'||mode==='edge')j=A.y;
   if(i!==A.x)A.x=A.vx=i;if(j!==A.y)A.y=A.vy=j;
   if((A.vx||A.vy)&&!ar){var was=performance.now();ar=requestAnimationFrame(function f(n){
     if(!A||(!A.vx&&!A.vy)){ar=0;return}
-    var s=SPEED*Math.max(0,n-was)/1000;was=n;pan(-A.vx*s,-A.vy*s);if(mode==='lift')carry(lp);else if(D)apply(lp);ar=requestAnimationFrame(f)})}
+    var s=SPEED*Math.max(0,n-was)/1000;was=n;pan(-A.vx*s,-A.vy*s);if(mode==='lift')carry(lp);else if(mode==='edge')loopEdge(lp);else if(D)apply(lp);ar=requestAnimationFrame(f)})}
 }
 
 // ---- Dedos ----
@@ -337,12 +500,18 @@ function dots(){
 function track(p,n){var dt=n-lt;if(dt>0){vx=.6*(p.x-lx)/dt*1000+.4*vx;vy=.6*(p.y-ly)/dt*1000+.4*vy}lx=p.x;ly=p.y;lt=n}
 function begin(p,n){lx=p.x;ly=p.y;lt=n;vx=vy=0}
 function down(e){
-  if(busy()){if(rd.hidden)shut();return}
+  if(busy()){
+    // Com um menu de faixa aberto, tocar no botão de outra faixa troca de menu; em qualquer outro lugar, fecha.
+    if(!rd.hidden)return;
+    var was=mn.hidden?-1:mid;shut();if(was<0)return;
+    var to=trigger(loc(e));if(to<0||to===was)return;
+  }
   var p=loc(e),n=performance.now();tools=false;
   if(!P.size){
     stop();own=e.pointerId;s0=p;axis='';
     if(p.y>=Y0&&p.x<x+DW){m={x:p.x,b:x};if(open&&p.x<CW&&lane(p)>=0){mode='hold';ctl=zoneOf(p);ht=setTimeout(lift,LIFT)}else mode='side'}
-    else{mode='press';t0=n;g=on?{h:'',i:-1,lock:true}:{h:grip(p),i:hit(p)};if(sel>=0&&g.i===sel&&!g.h){if(hold)at=setTimeout(arm,hold);else armed=true}}
+    else{mode='press';t0=n;g=p.y<Y0?{h:'',i:-1,rule:loopAt(p),ruler:true}:linking?{h:'',i:-1,link:true}:on?{h:'',i:-1,lock:true}:{h:grip(p),i:hit(p)};if(sel>=0&&g.i===sel&&!g.h){if(hold)at=setTimeout(arm,hold);else armed=true}
+      if(g.ruler&&n-rt<TWICE&&Math.abs(p.x-rx)<40){rt=-1e9;mode='done';loopTwice(p)}}
   }else if(P.size===1){
     if(mode==='press')disarm();
     if(mode==='press'&&n-last<TWICE){mode='done';last=-1e9;zm=1;draw();say('Double-tap: back to 80 dp per bar')}
@@ -353,6 +522,12 @@ function down(e){
   dots();e.preventDefault();
 }
 pad.addEventListener('pointerdown',down);
+// O navegador manda um clique depois de cada toque. Sem isto, ele cairia no menu que acabou de abrir sob o dedo.
+['touchstart','touchend'].forEach(function(t){pad.addEventListener(t,function(e){if(e.cancelable)e.preventDefault()},{passive:false})});
+// E um botão só vale se o toque também começou nele (cliques de teclado têm detail 0).
+var began=null;
+document.addEventListener('pointerdown',function(e){began=e.target},true);
+ph.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&e.detail&&!b.contains(began)){e.stopPropagation();e.preventDefault()}},true);
 // Um deslize que começa em cima do menu do clipe também rola a tela.
 var cp=null;
 cm.addEventListener('pointerdown',function(e){cp={id:e.pointerId,x:e.clientX,y:e.clientY}});
@@ -374,12 +549,14 @@ pad.addEventListener('pointermove',function(e){
     else if(mode==='drawer')put(m.b+p.x-m.x);
     else if(mode==='tracks'){pan(0,p.y-ly);track(p,n)}
     else if(mode==='move'||mode==='trim'){apply(p);edges(p)}
+    else if(mode==='edge'){loopEdge(p);edges(p)}
     else if(mode==='scroll'){
       if(!axis&&far>=AXIS){var w=Math.abs(Math.atan2(dy,dx)*180/Math.PI);axis=w<=20||w>=160?'x':w>=70&&w<=110?'y':'xy';begin(p,n)}
       else if(axis){pan(axis==='y'?0:p.x-lx,axis==='x'?0:p.y-ly);track(p,n)}
     }
     else if((mode==='press'||mode==='rest')&&far>SLOP){
-      if(mode==='press'&&g.h){grab('trim');apply(p)}
+      if(mode==='press'&&(g.rule==='s'||g.rule==='e')){mode='edge';D={v:loop[g.rule],b:beat(s0.x)};watch(s0);loopEdge(p)}
+      else if(mode==='press'&&g.h){grab('trim');apply(p)}
       else if(armed){grab('move');apply(p)}
       else{disarm();if(mode==='rest')s0=p;mode='scroll';axis='';say('One finger: scrolling')}
     }
@@ -391,15 +568,17 @@ function up(e){
   var id=e.pointerId,ok=e.type==='pointerup',p=P.get(id),fresh=performance.now()-lt<80;P.delete(id);
   if(mode==='pinch'&&(id===a||id===b2)){own=id===a?b2:a;s0=P.get(own);mode='rest';say('One finger left: drag to scroll')}
   else if(id===own){
-    disarm();
+    disarm();ctl=mode==='side'?'':ctl;
     var what={move:'move clip',trim:'trim',lift:'move track',vol:'volume',pan:'pan'}[mode]||ctl;
     if(mode==='hold'){clearTimeout(ht);if(ok)tapCard()}
+    else if(mode==='side'){if(ok)tapSide()}
     else if(mode==='lift')land(ok);
     else if(mode==='rest'){last=t0;say('Zoom stops when you do')}
-    else if(mode==='press'){last=-1e9;if(ok&&g.lock)say('Clips are locked while playing');else if(ok){sel=hit(s0);tools=sel>=0;tipX=s0.x;draw();say(sel<0?'Nothing selected':can()?'Selected: hold to drag, or slice at the line':'Selected: to slice, put it under the line and tap it')}}
+    else if(mode==='press'){last=-1e9;if(g.ruler){if(ok){rt=t0;rx=s0.x;loopTap()}}else if(ok&&g.link)tapLink(s0);else if(ok&&g.lock)say('Clips are locked while playing');else if(ok){sel=hit(s0);tools=sel>=0;tipX=s0.x;draw();say(sel<0?'Nothing selected':can()?'Selected: hold to drag, or slice at the line':'Selected: to slice, put it under the line and tap it')}}
     else if(mode==='scroll'){if(ok&&axis&&fresh)glide(axis==='y'?0:vx,axis==='x'?0:vy)}
     else if(mode==='tracks'){if(ok&&fresh)glide(0,vy)}
     else if(mode==='move'||mode==='trim')drop(ok,p);
+    else if(mode==='edge'){if(!ok)loop[g.rule]=D.v;D=A=null;mode='done';draw()}
     else if(mode==='drawer'){var d=p.x-m.x;settle(!ok?open:open?!(d<-PULL):d>PULL)}
     mode='done';commit({vol:'volume'}[what]||what);
   }
@@ -412,7 +591,7 @@ pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
 $('ns').onclick=save;$('nc').onclick=shut;
 ni.oninput=function(){$('ne').textContent=''};
 ni.onkeydown=function(e){if(e.key==='Enter')save();if(e.key==='Escape')shut()};
-sl.onclick=slice;$('du').onclick=twin;$('mu').onclick=hush;
+sl.onclick=slice;$('du').onclick=twin;$('mu').onclick=hush;$('li').onclick=startLink;$('ld').onclick=endLink;$('ul').onclick=unlinkAll;
 $('py').onclick=function(){if(on)halt('Paused');else play()};
 $('ba').onclick=function(){if(P.size)return;tools=false;shut();stop();off=0;draw();say(on?'Playing from the start':'Back to the start')};
 $('de').onclick=erase;
@@ -422,7 +601,7 @@ $('mx').onclick=function(){shut();settle(!open)};
 $('sn').onclick=function(){snap=!snap;this.setAttribute('aria-pressed',snap);this.textContent='Snap: '+(snap?'on':'off')};
 $('se').onclick=function(){tools=false;var was=sp.hidden;shut();sp.hidden=!was;bar()};
 $('sc').onclick=shut;
-$('rs').onclick=function(){if(D||T)return;halt('');shut();stop();seed();sel=-1;off=sy=0;commit('reset');place();draw();say('Everything is back to the start')};
+$('rs').onclick=function(){if(D||T)return;linking=false;halt('');shut();stop();seed();sel=-1;off=sy=0;loop=null;commit('reset');rebuild();draw();say('Everything is back to the start')};
 z.oninput=function(){stop();zm=LO*Math.exp(R*z.value/100);draw()};
 $('hd').oninput=function(){hold=+this.value;$('ho').textContent=hold?hold+' ms':'off'};
 var fs=$('fs'),root=document.documentElement;
