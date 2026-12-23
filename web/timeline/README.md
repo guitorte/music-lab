@@ -1,6 +1,6 @@
 # Protótipo: timeline vertical em tela cheia
 
-Protótipo de navegação de uma DAW para celular em pé. É só interface: não toca nem edita áudio. Os clipes e as formas de onda são inventados.
+Protótipo de navegação de uma DAW para celular em pé. É só interface: não toca nem edita áudio (o play é simulado). Os clipes e as formas de onda são inventados.
 
 Tudo está em `index.html`, sem dependências e sem build. Abra o arquivo no navegador. **Full screen** esconde as barras do navegador, onde ele permitir.
 
@@ -16,6 +16,7 @@ Tudo está em `index.html`, sem dependências e sem build. Abra o arquivo no nav
 | Deslizar rápido sobre o clipe selecionado | só rola, sem mover o clipe |
 | Bolinhas nas pontas do clipe | trim |
 | **Delete**, com o clipe selecionado | apaga o clipe |
+| **Duplicate**, com o clipe selecionado | cria uma cópia logo depois dele, na mesma faixa |
 | **Slice**, com o clipe selecionado e o playhead em cima dele | corta o clipe no playhead |
 | Puxar a coluna de números, ou **Mixer** | abre e fecha o mixer |
 | Segurar uma faixa no mixer e arrastar | muda a ordem das faixas |
@@ -35,6 +36,19 @@ O dedo não escolhe o ponto do corte: quem escolhe é o playhead. Selecione o cl
 
 **Undo** e **Redo** cobrem tudo o que muda a música: clipes, ordem e nome das faixas, volume, pan, mute, solo e o **Reset everything**. Um arraste inteiro conta como um passo. Zoom, rolagem e Snap não entram. São guardados até 100 passos, que se perdem ao recarregar a página.
 
+## Duplicar
+
+A cópia encosta no fim do original, sem espaço entre os dois. Se já houver um clipe ali, ela vai para o primeiro espaço livre da faixa, para nunca cobrir nada. Se cair fora da tela, a timeline desliza até ela.
+
+## Play simulado
+
+A linha fica parada e a timeline anda, a 120 BPM, sem som.
+
+- **Tocando, os clipes ficam travados:** qualquer toque na timeline só rola. É a regra do BandLab.
+- Rolar na horizontal segura a música, que continua quando a tela para. Rolar na vertical não interrompe.
+- O mixer continua funcionando durante o play.
+- Para sozinho no fim do último clipe. Dali, o play recomeça do início.
+
 ## Para experimentar
 
 - Em **Settings**: zoom e o tempo de espera antes de o clipe poder mover (150 ms por padrão).
@@ -42,6 +56,6 @@ O dedo não escolhe o ponto do corte: quem escolhe é o playhead. Selecione o cl
 
 ## De onde vêm os números
 
-As proporções e os gestos partem do comportamento observado no estúdio do BandLab para Android. O código foi escrito do zero. São escolhas deste protótipo: a espera de 150 ms, o menu do clipe voltar sozinho depois da rolagem (no BandLab, o menu do clipe fecha no toque seguinte), o limite do trim à esquerda, a duração mínima do clipe e a sensibilidade do pan. Clipes sobrepostos ainda não são resolvidos.
+As proporções e os gestos partem do comportamento observado no estúdio do BandLab para Android. O código foi escrito do zero. São escolhas deste protótipo: a espera de 150 ms, o menu do clipe voltar sozinho depois da rolagem (no BandLab, o menu do clipe fecha no toque seguinte), o **Duplicate** (lá é copiar e colar na posição da linha), o ponto em que o play para, o limite do trim à esquerda, a duração mínima do clipe e a sensibilidade do pan. Clipes sobrepostos ainda não são resolvidos.
 
-Ainda não tem: playback, seleção múltipla, loop, fades e timestretch.
+Ainda não tem: som, seleção múltipla, loop, fades e timestretch.
