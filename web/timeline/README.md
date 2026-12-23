@@ -21,6 +21,7 @@ Tudo está em `index.html`, sem dependências e sem build. Abra o arquivo no nav
 | Lixeira (**Delete**), com o clipe selecionado | apaga o clipe |
 | Dois quadrados (**Duplicate**), com o clipe selecionado | cria uma cópia logo depois dele, na mesma faixa |
 | Alto-falante (**Mute**), com o clipe selecionado | silencia ou reativa só aquele clipe; o resto da faixa continua |
+| Corrente (**Link**), com o clipe selecionado | vincula outros clipes a ele |
 | **Slice**, com o clipe selecionado e o playhead em cima dele | corta o clipe no playhead |
 | Puxar a coluna de números, ou **Mixer** | abre e fecha o mixer |
 | Segurar uma faixa no mixer e arrastar | muda a ordem das faixas |
@@ -40,6 +41,15 @@ O menu do clipe só abre com um toque no clipe. Rolar, dar zoom ou arrastar fech
 - O corte é exato: não encaixa na grade, mesmo com o Snap ligado.
 - A metade da direita fica selecionada.
 - Nada é apagado: o trim recupera o áudio dos dois lados do corte.
+
+## Vincular clipes
+
+Clipes vinculados se movem juntos, no tempo e entre faixas. Toque num clipe, depois na corrente, depois em cada clipe que entra no grupo, e em **Done**. Tocar de novo num clipe do grupo tira ele; **Unlink all** desfaz o grupo.
+
+- O grupo aparece com uma corrente e uma letra. Um clipe só pode estar em um grupo.
+- Só o movimento é compartilhado. Apagar, mutar, trim e duplicar valem só para o clipe tocado.
+- Os pedaços de um corte continuam no grupo. A cópia do Duplicate nasce sem vínculo.
+- O grupo para quando algum clipe chega ao começo da música, à primeira faixa ou à última. Soltar abaixo da última faixa cria as faixas que faltarem.
 
 ## Sobreposição
 
@@ -82,6 +92,6 @@ A zona de loop fica na régua, em vermelho, como no BandLab. O toque duplo cria 
 
 ## De onde vêm os números
 
-As proporções e os gestos partem do comportamento observado no estúdio do BandLab para Android. O código foi escrito do zero. São escolhas deste protótipo: a espera de 150 ms, o **Mute** por clipe (lá só há mute por faixa), o **Duplicate** (lá é copiar e colar na posição da linha), o ponto em que o play para, o play pular para o início do loop quando começa fora dele, o limite do trim à esquerda, a duração mínima do clipe, a regra de sobreposição, a criação de faixa ao soltar um clipe embaixo e a sensibilidade do pan.
+As proporções e os gestos partem do comportamento observado no estúdio do BandLab para Android. O código foi escrito do zero. São escolhas deste protótipo: a espera de 150 ms, o **Mute** por clipe (lá só há mute por faixa), o **Duplicate** (lá é copiar e colar na posição da linha), o ponto em que o play para, o play pular para o início do loop quando começa fora dele, o limite do trim à esquerda, a duração mínima do clipe, a regra de sobreposição, os clipes vinculados (lá há só seleção múltipla temporária), a criação de faixa ao soltar um clipe embaixo e a sensibilidade do pan.
 
 Ainda não tem: som, seleção múltipla, fades e timestretch.
