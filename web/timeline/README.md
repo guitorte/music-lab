@@ -15,6 +15,7 @@ Tudo está em `index.html`, sem dependências e sem build. Abra o arquivo no nav
 | Segurar um pouco e arrastar o clipe selecionado | move no tempo ou para outra faixa |
 | Deslizar rápido sobre o clipe selecionado | só rola, sem mover o clipe |
 | Bolinhas nas pontas do clipe | trim |
+| **Delete**, com o clipe selecionado | apaga o clipe |
 | **Slice**, com o clipe selecionado e o playhead em cima dele | corta o clipe no playhead |
 | Puxar a coluna de números, ou **Mixer** | abre e fecha o mixer |
 | Segurar uma faixa no mixer e arrastar | muda a ordem das faixas |
@@ -30,6 +31,10 @@ O dedo não escolhe o ponto do corte: quem escolhe é o playhead. Selecione o cl
 - A metade da direita fica selecionada.
 - Nada é apagado: o trim recupera o áudio dos dois lados do corte.
 
+## Desfazer
+
+**Undo** e **Redo** cobrem tudo o que muda a música: clipes, ordem e nome das faixas, volume, pan, mute, solo e o **Reset everything**. Um arraste inteiro conta como um passo. Zoom, rolagem e Snap não entram. São guardados até 100 passos, que se perdem ao recarregar a página.
+
 ## Para experimentar
 
 - Em **Settings**: zoom e o tempo de espera antes de o clipe poder mover (150 ms por padrão).
@@ -37,6 +42,6 @@ O dedo não escolhe o ponto do corte: quem escolhe é o playhead. Selecione o cl
 
 ## De onde vêm os números
 
-As proporções e os gestos partem do comportamento observado no estúdio do BandLab para Android. O código foi escrito do zero. São escolhas deste protótipo: a espera de 150 ms, o botão Slice voltar sozinho depois da rolagem (no BandLab, o menu do clipe fecha no toque seguinte), o limite do trim à esquerda, a duração mínima do clipe e a sensibilidade do pan. Clipes sobrepostos ainda não são resolvidos.
+As proporções e os gestos partem do comportamento observado no estúdio do BandLab para Android. O código foi escrito do zero. São escolhas deste protótipo: a espera de 150 ms, o menu do clipe voltar sozinho depois da rolagem (no BandLab, o menu do clipe fecha no toque seguinte), o limite do trim à esquerda, a duração mínima do clipe e a sensibilidade do pan. Clipes sobrepostos ainda não são resolvidos.
 
 Ainda não tem: playback, seleção múltipla, loop, fades e timestretch.
