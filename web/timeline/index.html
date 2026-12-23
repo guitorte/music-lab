@@ -23,13 +23,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .bar button[aria-pressed=true]{background:var(--text-primary);color:var(--surface-1)}
 #st{flex:1;min-width:0;font-size:14px;font-weight:500;color:var(--text-primary);line-height:1.25;margin:0}
 .reg{border-radius:8px;overflow:hidden}
+.tag{left:5px;top:5px;font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;background:var(--text-primary);color:var(--surface-1)}
 .cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk{font-size:12px;color:var(--text-muted);border-left:1px solid var(--border-stronger);padding-left:3px}
 .ms{width:38px;height:28px;border-radius:14px;font-size:13px;font-weight:500;line-height:28px;text-align:center}
 #ph .pop{pointer-events:auto;background:var(--surface-1);border:1px solid var(--border-strong);border-radius:14px;z-index:9;touch-action:manipulation}
 #ph #cm{height:40px;border-radius:20px;border:1px solid var(--border-strong);background:var(--surface-1);overflow:hidden}
 #ph #cm:not([hidden]){display:flex}
-#cm button{font:inherit;font-size:15px;min-width:76px;padding:0 16px;border:0;background:transparent;color:var(--text-primary);touch-action:none}
+#cm button{font:inherit;font-size:15px;min-width:58px;padding:0 12px;border:0;background:transparent;color:var(--text-primary);touch-action:none}
 #cm button+button{border-left:1px solid var(--border)}
 #cm button:focus-visible{outline-offset:-4px}
 .bar button:disabled{opacity:.4}
@@ -55,7 +56,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--border-accent);
 <div id="pl" style="width:1px;background:var(--text-primary)"></div>
 <svg id="fg" aria-hidden="true" style="position:absolute;left:0;top:0"></svg>
 <div id="pad"></div>
-<div id="cm" hidden><button id="de" type="button">Delete</button><button id="du" type="button">Duplicate</button><button id="sl" type="button">Slice</button></div>
+<div id="cm" hidden><button id="de" type="button">Delete</button><button id="du" type="button">Duplicate</button><button id="mu" type="button">Mute</button><button id="sl" type="button">Slice</button></div>
 <div id="b1" class="bar"><button id="sn" type="button" aria-pressed="true">Snap: on</button><button id="se" type="button">Settings</button></div>
 <div id="b2" class="bar" style="border-top:1px solid var(--border)"><button id="mx" type="button" aria-pressed="false">Mixer</button><button id="un" type="button" disabled>Undo</button><button id="re" type="button" disabled>Redo</button><button id="ba" class="ic" type="button" aria-label="Back to start" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M3 3h2v12H3zM15 3v12L6 9z"/></svg></button><button id="py" class="ic" type="button" aria-label="Play" aria-pressed="false"><svg class="go1" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M4 2v14l12-7z"/></svg><svg class="go2" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg></button></div>
 <div id="mn" class="pop" hidden></div>
@@ -195,7 +196,7 @@ function wave(c,w,left,ink){
   for(var q=Math.ceil((from-c.o)/st)*st;c.o+q<to;q+=st){var X=(c.o+q-c.s)*b;if(left+X<-4||left+X>W+4)continue;var r=Math.abs(Math.sin(q*12.9898+c.k*78.233)*43758.5453)%1,k=4+(my-8)*r*(.45+.55*Math.abs(Math.sin(q*.7+c.k)));d+='M'+X.toFixed(1)+' '+(my-k).toFixed(1)+'V'+(my+k).toFixed(1)}
   return '<svg width="'+Math.max(1,w)+'" height="'+h+'"><path d="'+d+'" stroke="'+ink+'" stroke-width="1.5" fill="none"/></svg>';
 }
-function box(c,left,top,on){var q=silent(ord[c.t]),ink=q?'var(--text-muted)':'var(--border-accent)',w=Math.max(3,(c.e-c.s)*bt()),n=el(tl,'reg','left:'+left+'px;width:'+w+'px;top:'+top+'px;height:'+CH+'px;background:'+(q?'var(--bg-neutral)':'var(--bg-accent)')+';border:'+(on?'2px solid var(--text-primary)':'1px solid '+ink));n.innerHTML=wave(c,w,left,ink);return w}
+function box(c,left,top,on){var q=c.m||silent(ord[c.t]),ink=q?'var(--text-muted)':'var(--border-accent)',w=Math.max(3,(c.e-c.s)*bt()),n=el(tl,'reg','left:'+left+'px;width:'+w+'px;top:'+top+'px;height:'+CH+'px;background:'+(q?'var(--bg-neutral)':'var(--bg-accent)')+';border:'+(on?'2px solid var(--text-primary)':'1px solid '+ink));n.innerHTML=wave(c,w,left,ink);if(c.m){if(!on)n.style.borderStyle='dashed';n.firstChild.style.opacity=.45;if(w>=24)el(n,'tag','left:'+Math.max(5,ST+5-left)+'px',w<64?'M':'Muted')}return w}
 function draw(){
   var b=bt(),o=C-off*b;tl.textContent='';rul.textContent='';
   ord.forEach(function(id,i){el(tl,'cut','left:'+(o-C+ST+8)+'px;top:'+(i*RH-sy+CH/2-11)+'px;width:'+(C-ST-16)+'px;height:22px;line-height:22px;font-size:14px;color:'+(silent(id)?'var(--text-muted)':'var(--text-secondary)'),tr[id].name)});
@@ -265,8 +266,14 @@ function grab(kind){var c=L[sel];mode=kind;D={h:g.h,s:c.s,e:c.e,o:c.o,t:c.t,b:be
 function can(){var c=L[sel];return !!c&&off>c.s&&off<c.e}
 function slice(){
   if(!can())return;
-  var c=L[sel];L.push({t:c.t,s:off,e:c.e,o:c.o,n:c.n,k:c.k});c.e=off;sel=L.length-1;commit('slice');draw();
+  var c=L[sel];L.push({t:c.t,s:off,e:c.e,o:c.o,n:c.n,k:c.k});L[L.length-1].m=c.m;c.e=off;sel=L.length-1;commit('slice');draw();
   say('Sliced at the line: right half selected');
+}
+// Mute só deste clipe: vale por cima do mute e do solo da faixa. O corte e a cópia herdam.
+function hush(){
+  var c=L[sel];if(!c)return;
+  c.m=!c.m;commit(c.m?'mute clip':'unmute clip');draw();
+  say(c.m?'Clip muted: the rest of the track still plays':'Clip unmuted'+(silent(ord[c.t])?', but its track is silent':''));
 }
 function erase(){if(!L[sel])return;L.splice(sel,1);sel=-1;commit('delete clip');draw();say('Clip deleted: Undo brings it back')}
 // Cópia: entra logo depois do original ou, se não couber ali, no primeiro espaço livre da faixa.
@@ -274,7 +281,7 @@ function twin(){
   var c=L[sel];if(!c)return;
   var n=c.e-c.s,s=c.e,hit=true;
   while(hit){hit=false;L.forEach(function(o){if(o.t===c.t&&o.s<s+n-1e-6&&o.e>s+1e-6){s=o.e;hit=true}})}
-  L.push({t:c.t,s:s,e:s+n,o:c.o+s-c.s,n:c.n,k:c.k});sel=L.length-1;commit('duplicate');draw();
+  L.push({t:c.t,s:s,e:s+n,o:c.o+s-c.s,n:c.n,k:c.k,m:c.m});sel=L.length-1;commit('duplicate');draw();
   say('Copy placed at bar '+(Math.floor(s/4+1e-6)+1));
   if(C+(s-off)*bt()>W-120||C+(s+n-off)*bt()<ST+120)slideTo(s);
 }
@@ -282,10 +289,10 @@ function bar(){
   var c=L&&L[sel],y=c?c.t*RH-sy:0,ok=!!c&&!on&&!P.size&&!gliding&&!open&&!busy()&&y+CH>0&&y<LH;
   var l=c?Math.max(ST,C+(c.s-off)*bt()):0,q=c?Math.min(W,C+(c.e-off)*bt()):0;
   cm.hidden=!(ok&&q>l);if(cm.hidden)return;
-  sl.hidden=!can();
+  sl.hidden=!can();$('mu').textContent=c.m?'Unmute':'Mute';
   var w=cm.offsetWidth,top=y+CH+GAP;
   if(top+MENU>LH-4)top=y-GAP-MENU;
-  cm.style.left=clamp((l+q-w)/2,ST+4,W-w-4)+'px';cm.style.top=Y0+clamp(top,4,LH-MENU-4)+'px';
+  cm.style.left=clamp((l+q-w)/2,Math.min(ST+4,W-w-4),W-w-4)+'px';cm.style.top=Y0+clamp(top,4,LH-MENU-4)+'px';
 }
 function shift(c,ns){var k=ns-D.s;c.s=D.s+k;c.e=D.e+k;c.o=D.o+k}
 function apply(p){
@@ -400,7 +407,7 @@ pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
 $('ns').onclick=save;$('nc').onclick=shut;
 ni.oninput=function(){$('ne').textContent=''};
 ni.onkeydown=function(e){if(e.key==='Enter')save();if(e.key==='Escape')shut()};
-sl.onclick=slice;$('du').onclick=twin;
+sl.onclick=slice;$('du').onclick=twin;$('mu').onclick=hush;
 $('py').onclick=function(){if(on)halt('Paused');else play()};
 $('ba').onclick=function(){if(P.size)return;shut();stop();off=0;draw();say(on?'Playing from the start':'Back to the start')};
 $('de').onclick=erase;

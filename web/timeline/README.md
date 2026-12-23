@@ -17,6 +17,7 @@ Tudo está em `index.html`, sem dependências e sem build. Abra o arquivo no nav
 | Bolinhas nas pontas do clipe | trim |
 | **Delete**, com o clipe selecionado | apaga o clipe |
 | **Duplicate**, com o clipe selecionado | cria uma cópia logo depois dele, na mesma faixa |
+| **Mute** e **Unmute**, com o clipe selecionado | silencia só aquele clipe; o resto da faixa continua |
 | **Slice**, com o clipe selecionado e o playhead em cima dele | corta o clipe no playhead |
 | Puxar a coluna de números, ou **Mixer** | abre e fecha o mixer |
 | Segurar uma faixa no mixer e arrastar | muda a ordem das faixas |
@@ -56,6 +57,6 @@ A linha fica parada e a timeline anda, a 120 BPM, sem som.
 
 ## De onde vêm os números
 
-As proporções e os gestos partem do comportamento observado no estúdio do BandLab para Android. O código foi escrito do zero. São escolhas deste protótipo: a espera de 150 ms, o menu do clipe voltar sozinho depois da rolagem (no BandLab, o menu do clipe fecha no toque seguinte), o **Duplicate** (lá é copiar e colar na posição da linha), o ponto em que o play para, o limite do trim à esquerda, a duração mínima do clipe e a sensibilidade do pan. Clipes sobrepostos ainda não são resolvidos.
+As proporções e os gestos partem do comportamento observado no estúdio do BandLab para Android. O código foi escrito do zero. São escolhas deste protótipo: a espera de 150 ms, o menu do clipe voltar sozinho depois da rolagem (no BandLab, o menu do clipe fecha no toque seguinte), o **Mute** por clipe (lá só há mute por faixa), o **Duplicate** (lá é copiar e colar na posição da linha), o ponto em que o play para, o limite do trim à esquerda, a duração mínima do clipe e a sensibilidade do pan. Clipes sobrepostos ainda não são resolvidos.
 
 Ainda não tem: som, seleção múltipla, loop, fades e timestretch.
