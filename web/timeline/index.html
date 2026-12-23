@@ -33,6 +33,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #cm button+button{border-left:1px solid var(--border)}
 #cm button:focus-visible{outline-offset:-4px}
 .bar button:disabled{opacity:.4}
+#ph .bar .ic{padding:0;width:44px;display:grid;place-items:center}
+#ph .bar #py{width:60px}
+#ph .bar #py[aria-pressed=true] .go1,#ph .bar #py:not([aria-pressed=true]) .go2{display:none}
+@media (max-width:374px){.bar{gap:5px;padding:0 6px}.bar button{padding:0 10px}#ph .bar #py{width:52px}}
 #ph [hidden]{display:none}
 #mn button{display:block;width:100%;min-height:48px;text-align:left;border:0;background:transparent;color:var(--text-primary);font:inherit;font-size:15px;padding:0 16px}
 .pop label{display:block;font-size:14px;color:var(--text-secondary);margin-bottom:6px}
@@ -51,9 +55,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--border-accent);
 <div id="pl" style="width:1px;background:var(--text-primary)"></div>
 <svg id="fg" aria-hidden="true" style="position:absolute;left:0;top:0"></svg>
 <div id="pad"></div>
-<div id="cm" hidden><button id="de" type="button">Delete</button><button id="sl" type="button">Slice</button></div>
+<div id="cm" hidden><button id="de" type="button">Delete</button><button id="du" type="button">Duplicate</button><button id="sl" type="button">Slice</button></div>
 <div id="b1" class="bar"><button id="sn" type="button" aria-pressed="true">Snap: on</button><button id="se" type="button">Settings</button></div>
-<div id="b2" class="bar" style="border-top:1px solid var(--border)"><button id="mx" type="button" aria-pressed="false">Mixer</button><button id="un" type="button" disabled>Undo</button><button id="re" type="button" disabled>Redo</button></div>
+<div id="b2" class="bar" style="border-top:1px solid var(--border)"><button id="mx" type="button" aria-pressed="false">Mixer</button><button id="un" type="button" disabled>Undo</button><button id="re" type="button" disabled>Redo</button><button id="ba" class="ic" type="button" aria-label="Back to start" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M3 3h2v12H3zM15 3v12L6 9z"/></svg></button><button id="py" class="ic" type="button" aria-label="Play" aria-pressed="false"><svg class="go1" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M4 2v14l12-7z"/></svg><svg class="go2" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg></button></div>
 <div id="mn" class="pop" hidden></div>
 <div id="rd" class="pop" hidden style="padding:16px"><label for="ni">Track name</label><input id="ni" type="text" maxlength="128" autocomplete="off" aria-describedby="ne" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;user-select:text;-webkit-user-select:text"><p id="ne" aria-live="polite" style="font-size:13px;color:var(--text-danger);margin:6px 0 10px;min-height:18px"></p><button id="nc" class="go" type="button">Cancel</button> <button id="ns" class="go" type="button">Save</button></div>
 <div id="sp" class="pop" hidden style="padding:16px"><label for="z">Zoom <span id="zo"></span></label><input id="z" type="range" min="0" max="100" step="any"><label for="hd">Hold before a clip moves: <span id="ho">150 ms</span></label><input id="hd" type="range" min="0" max="400" step="25" value="150"><button id="rs" class="go" type="button">Reset everything</button> <button id="sc" class="go" type="button">Close</button></div>
@@ -72,8 +76,9 @@ var LO=.15,HI=8,BEAT=20;                         // zoom mínimo e máximo; larg
 var SLOP=5,AXIS=10,PULL=56,EDGE=28,SPEED=200;    // folga do toque, trava de eixo, puxão da gaveta, borda e velocidade da rolagem automática
 var LIFT=400,TWICE=300,TAU=390;                  // segurar para levantar a faixa, toque duplo, deslize após soltar (ms)
 var MENU=40,GAP=8;                               // altura do menu do clipe e distância até ele
+var BPM=120;                                     // andamento do play simulado
 var hold=150;                                    // segurar antes de o clipe poder mover (ms)
-var Y0=TB+RU,CH=RH-2,UNITY=Math.sqrt(.5),R=Math.log(HI/LO),END=90;
+var Y0=TB+RU,CH=RH-2,UNITY=Math.sqrt(.5),R=Math.log(HI/LO);
 var W,H,LH,Y1,C,DW,CL,CW,SX,SW,PX,SY,maxY;
 
 // ---- Estado ----
@@ -98,10 +103,10 @@ function travel(from,to,word){
   if(P.size||!from.length)return;
   shut();stop();
   var e=from.pop(),d=JSON.parse(e.s);to.push({s:base,sel:sel,what:e.what});
-  L=d.L;ord=d.ord;tr=d.tr;sel=baseSel=e.sel;base=e.s;place();draw();buttons();say(word+': '+e.what);
+  L=d.L;ord=d.ord;tr=d.tr;off=Math.min(off,end());sel=baseSel=e.sel;base=e.s;place();draw();buttons();say(word+': '+e.what);
 }
 // Gesto em curso
-var P=new Map(),mode='',own=null,a=null,b2=null,s0,t0=0,last=-1e9,lx=0,ly=0,lt=0,vx=0,vy=0,d0=1,z0=1,m=null,raf=0,D=null,ghost=null,lp=null,ar=0,g=null,T=null,ht=0,ctl='',tapK='',tapT=0,val=0,rid=0,at=0,gliding=false,armed=false,axis='',A=null;
+var P=new Map(),mode='',own=null,a=null,b2=null,s0,t0=0,last=-1e9,lx=0,ly=0,lt=0,vx=0,vy=0,d0=1,z0=1,m=null,raf=0,D=null,ghost=null,lp=null,ar=0,g=null,T=null,ht=0,ctl='',tapK='',tapT=0,val=0,rid=0,at=0,gliding=false,scrub=false,on=false,was=0,armed=false,axis='',A=null;
 
 // ---- Layout ----
 function el(p,c,s,t){var d=document.createElement('div');if(c)d.className=c;d.style.cssText=s;if(t)d.textContent=t;p.appendChild(d);return d}
@@ -200,21 +205,49 @@ function draw(){
     if(ghost){X=o+ghost.s*b;y=ghost.y-CH/2-sy;box(c,X,y,true)}
     if(mode==='move'||armed)el(tl,'','left:'+X+'px;width:'+w+'px;top:0;height:'+LH+'px;background:var(--text-primary);opacity:.12');
     if(mode==='trim')el(tl,'','left:'+(D.h==='l'?X:X+w)+'px;width:1px;top:0;height:'+LH+'px;background:var(--text-primary);opacity:.45');
-    [X,X+w].forEach(function(q){el(tl,'','left:'+(q-10)+'px;top:'+(y+CH/2-10)+'px;width:20px;height:20px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)')});
+    if(!on)[X,X+w].forEach(function(q){el(tl,'','left:'+(q-10)+'px;top:'+(y+CH/2-10)+'px;width:20px;height:20px;border-radius:50%;background:var(--text-primary);border:2px solid var(--surface-1)')});
   }
   var bw=b*4,n=Math.floor(32/bw)+1;if(n>1&&n%2)n++;
   for(var k=Math.max(0,Math.floor(-o/bw/n)*n);o+k*bw<W;k+=n)el(rul,'tk','left:'+(o+k*bw)+'px;top:0;height:'+RU+'px;line-height:'+(RU-3)+'px',String(k+1));
   z.value=100*Math.log(zm/LO)/R;$('zo').textContent=zm.toFixed(2)+'x, one bar is '+Math.round(80*zm)+' dp wide';
   bar();
 }
-function stop(){cancelAnimationFrame(raf);gliding=false}
+function stop(){cancelAnimationFrame(raf);gliding=scrub=false}
 function put(v){x=clamp(v,CL,0);dr.style.transform='translateX('+x+'px)';pl.style.opacity=DW===W&&(x-CL)/(-CL)>.5?0:1}
 function settle(o){open=o;bar();$('mx').setAttribute('aria-pressed',o);dr.style.transition=still?'none':'transform .4s cubic-bezier(.2,.8,.2,1)';put(o?0:CL);say(o?'Mixer open: try the controls, or hold a track':'Mixer closed')}
-function pan(dx,dy){if(dx)off=clamp(off-dx/bt(),0,END);if(dy){sy=clamp(sy-dy,0,maxY);dri.style.transform='translateY('+(-sy)+'px)'}draw()}
+function pan(dx,dy){if(dx)off=clamp(off-dx/bt(),0,end());if(dy){sy=clamp(sy-dy,0,maxY);dri.style.transform='translateY('+(-sy)+'px)'}draw()}
 function glide(gx,gy){
   if(Math.abs(gx)<60)gx=0;if(Math.abs(gy)<60)gy=0;if(still||(!gx&&!gy))return;
-  var o0=off,y0=sy,t=performance.now(),k=bt();
-  (function f(n){var q=Math.exp(-Math.max(0,n-t)/TAU),e=TAU/1000*(1-q);if(gx)off=clamp(o0-gx*e/k,0,END);if(gy){sy=clamp(y0-gy*e,0,maxY);dri.style.transform='translateY('+(-sy)+'px)'}gliding=Math.max(Math.abs(gx),Math.abs(gy))*q>2;draw();if(gliding)raf=requestAnimationFrame(f)})(t);
+  var o0=off,y0=sy,t=performance.now(),k=bt();scrub=!!gx;
+  (function f(n){var q=Math.exp(-Math.max(0,n-t)/TAU),e=TAU/1000*(1-q);if(gx)off=clamp(o0-gx*e/k,0,end());if(gy){sy=clamp(y0-gy*e,0,maxY);dri.style.transform='translateY('+(-sy)+'px)'}gliding=Math.max(Math.abs(gx),Math.abs(gy))*q>2;draw();if(gliding)raf=requestAnimationFrame(f);else scrub=false})(t);
+}
+function slideTo(v){
+  stop();if(still){off=v;draw();return}
+  var o0=off,t=performance.now();gliding=scrub=true;
+  raf=requestAnimationFrame(function f(n){var q=clamp((n-t)/260,0,1);off=o0+(v-o0)*(1-Math.pow(1-q,3));gliding=q<1;draw();if(gliding)raf=requestAnimationFrame(f);else scrub=false});
+}
+
+// ---- Play simulado (sem som) ----
+// Tocando, os clipes ficam travados: qualquer toque na timeline só rola.
+// Rolar na horizontal segura a música; ela continua quando a tela para.
+function last1(){return L.reduce(function(m,c){return Math.max(m,c.e)},0)}
+function end(){return Math.max(90,last1()+16)}
+function play(){
+  if(on||P.size)return;
+  if(!L.length){say('Nothing to play: Undo brings the clips back');return}
+  shut();stop();if(off>=last1())off=0;
+  on=true;was=performance.now();lamp();draw();say('Playing, no sound: clips are locked');requestAnimationFrame(tick);
+}
+function halt(t){if(!on)return;on=false;lamp();draw();say(t)}
+function lamp(){var b=$('py');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause':'Play')}
+function tick(n){
+  if(!on)return;
+  var d=clamp(n-was,0,100)/1000*BPM/60,z=last1();was=n;
+  if(!scrub&&!(mode==='scroll'&&axis&&axis!=='y')){
+    if(off+d>=z){off=Math.max(off,z);halt('End of the song');return}
+    off+=d;draw();
+  }
+  requestAnimationFrame(tick);
 }
 
 // ---- Clipes ----
@@ -236,8 +269,17 @@ function slice(){
   say('Sliced at the line: right half selected');
 }
 function erase(){if(!L[sel])return;L.splice(sel,1);sel=-1;commit('delete clip');draw();say('Clip deleted: Undo brings it back')}
+// Cópia: entra logo depois do original ou, se não couber ali, no primeiro espaço livre da faixa.
+function twin(){
+  var c=L[sel];if(!c)return;
+  var n=c.e-c.s,s=c.e,hit=true;
+  while(hit){hit=false;L.forEach(function(o){if(o.t===c.t&&o.s<s+n-1e-6&&o.e>s+1e-6){s=o.e;hit=true}})}
+  L.push({t:c.t,s:s,e:s+n,o:c.o+s-c.s,n:c.n,k:c.k});sel=L.length-1;commit('duplicate');draw();
+  say('Copy placed at bar '+(Math.floor(s/4+1e-6)+1));
+  if(C+(s-off)*bt()>W-120||C+(s+n-off)*bt()<ST+120)slideTo(s);
+}
 function bar(){
-  var c=L&&L[sel],y=c?c.t*RH-sy:0,ok=!!c&&!P.size&&!gliding&&!open&&!busy()&&y+CH>0&&y<LH;
+  var c=L&&L[sel],y=c?c.t*RH-sy:0,ok=!!c&&!on&&!P.size&&!gliding&&!open&&!busy()&&y+CH>0&&y<LH;
   var l=c?Math.max(ST,C+(c.s-off)*bt()):0,q=c?Math.min(W,C+(c.e-off)*bt()):0;
   cm.hidden=!(ok&&q>l);if(cm.hidden)return;
   sl.hidden=!can();
@@ -288,7 +330,7 @@ function down(e){
   if(!P.size){
     stop();own=e.pointerId;s0=p;axis='';
     if(p.y>=Y0&&p.x<x+DW){m={x:p.x,b:x};if(open&&p.x<CW&&lane(p)>=0){mode='hold';ctl=zoneOf(p);ht=setTimeout(lift,LIFT)}else mode='side'}
-    else{mode='press';t0=n;g={h:grip(p),i:hit(p)};if(sel>=0&&g.i===sel&&!g.h){if(hold)at=setTimeout(arm,hold);else armed=true}}
+    else{mode='press';t0=n;g=on?{h:'',i:-1,lock:true}:{h:grip(p),i:hit(p)};if(sel>=0&&g.i===sel&&!g.h){if(hold)at=setTimeout(arm,hold);else armed=true}}
   }else if(P.size===1){
     if(mode==='press')disarm();
     if(mode==='press'&&n-last<TWICE){mode='done';last=-1e9;zm=1;draw();say('Double-tap: back to 80 dp per bar')}
@@ -342,7 +384,7 @@ function up(e){
     if(mode==='hold'){clearTimeout(ht);if(ok)tapCard()}
     else if(mode==='lift')land(ok);
     else if(mode==='rest'){last=t0;say('Zoom stops when you do')}
-    else if(mode==='press'){last=-1e9;if(ok){sel=hit(s0);draw();say(sel<0?'Nothing selected':can()?'Selected: hold to drag, or slice at the line':'Selected: scroll it under the line to slice')}}
+    else if(mode==='press'){last=-1e9;if(ok&&g.lock)say('Clips are locked while playing');else if(ok){sel=hit(s0);draw();say(sel<0?'Nothing selected':can()?'Selected: hold to drag, or slice at the line':'Selected: scroll it under the line to slice')}}
     else if(mode==='scroll'){if(ok&&axis&&fresh)glide(axis==='y'?0:vx,axis==='x'?0:vy)}
     else if(mode==='tracks'){if(ok&&fresh)glide(0,vy)}
     else if(mode==='move'||mode==='trim')drop(ok,p);
@@ -358,14 +400,17 @@ pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
 $('ns').onclick=save;$('nc').onclick=shut;
 ni.oninput=function(){$('ne').textContent=''};
 ni.onkeydown=function(e){if(e.key==='Enter')save();if(e.key==='Escape')shut()};
-sl.onclick=slice;$('de').onclick=erase;
+sl.onclick=slice;$('du').onclick=twin;
+$('py').onclick=function(){if(on)halt('Paused');else play()};
+$('ba').onclick=function(){if(P.size)return;shut();stop();off=0;draw();say(on?'Playing from the start':'Back to the start')};
+$('de').onclick=erase;
 $('un').onclick=function(){travel(past,next,'Undone')};
 $('re').onclick=function(){travel(next,past,'Redone')};
 $('mx').onclick=function(){shut();settle(!open)};
 $('sn').onclick=function(){snap=!snap;this.setAttribute('aria-pressed',snap);this.textContent='Snap: '+(snap?'on':'off')};
 $('se').onclick=function(){var was=sp.hidden;shut();sp.hidden=!was;bar()};
 $('sc').onclick=shut;
-$('rs').onclick=function(){if(D||T)return;shut();stop();seed();sel=-1;off=sy=0;commit('reset');place();draw();say('Everything is back to the start')};
+$('rs').onclick=function(){if(D||T)return;halt('');shut();stop();seed();sel=-1;off=sy=0;commit('reset');place();draw();say('Everything is back to the start')};
 z.oninput=function(){stop();zm=LO*Math.exp(R*z.value/100);draw()};
 $('hd').oninput=function(){hold=+this.value;$('ho').textContent=hold?hold+' ms':'off'};
 var fs=$('fs'),root=document.documentElement;
