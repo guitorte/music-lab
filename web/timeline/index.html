@@ -30,8 +30,11 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #ph .pop{pointer-events:auto;background:var(--surface-1);border:1px solid var(--border-strong);border-radius:14px;z-index:9;touch-action:manipulation}
 #ph #cm{height:40px;border-radius:20px;border:1px solid var(--border-strong);background:var(--surface-1);overflow:hidden}
 #ph #cm:not([hidden]){display:flex}
-#cm button{font:inherit;font-size:15px;min-width:58px;padding:0 12px;border:0;background:transparent;color:var(--text-primary);touch-action:none}
+#cm button{font:inherit;font-size:15px;width:46px;padding:0;display:grid;place-items:center;border:0;background:transparent;color:var(--text-primary);touch-action:none}
 #cm button+button{border-left:1px solid var(--border)}
+#cm #mu[aria-pressed=true]{background:var(--bg-neutral);box-shadow:inset 0 -3px var(--text-primary)}
+#cm #sl{width:76px;font-weight:600;background:var(--text-primary);color:var(--surface-1)}
+#cm #sl[aria-disabled=true]{font-weight:400;background:var(--bg-neutral);color:var(--text-muted)}
 #cm button:focus-visible{outline-offset:-4px}
 .bar button:disabled{opacity:.4}
 #ph .bar .ic{padding:0;width:44px;display:grid;place-items:center}
@@ -56,7 +59,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--border-accent);
 <div id="pl" style="width:1px;background:var(--text-primary)"></div>
 <svg id="fg" aria-hidden="true" style="position:absolute;left:0;top:0"></svg>
 <div id="pad"></div>
-<div id="cm" hidden><button id="de" type="button">Delete</button><button id="du" type="button">Duplicate</button><button id="mu" type="button">Mute</button><button id="sl" type="button">Slice</button></div>
+<div id="cm" hidden><button id="de" type="button" aria-label="Delete"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5 5.5l.8 11h8.4l.8-11M8.4 8.5v5M11.6 8.5v5"/></svg></button><button id="mu" type="button" aria-label="Mute" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 8l4 4M17 8l-4 4"/></svg></button><button id="sl" type="button">Slice</button><button id="du" type="button" aria-label="Duplicate"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 4.2A1.7 1.7 0 0 0 11.500 3.500H5.200A1.700 1.700 0 0 0 3.500 5.200v6.300A1.700 1.700 0 0 0 4.200 13"/></svg></button></div>
 <div id="b1" class="bar"><button id="sn" type="button" aria-pressed="true">Snap: on</button><button id="se" type="button">Settings</button></div>
 <div id="b2" class="bar" style="border-top:1px solid var(--border)"><button id="mx" type="button" aria-pressed="false">Mixer</button><button id="un" type="button" disabled>Undo</button><button id="re" type="button" disabled>Redo</button><button id="ba" class="ic" type="button" aria-label="Back to start" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M3 3h2v12H3zM15 3v12L6 9z"/></svg></button><button id="py" class="ic" type="button" aria-label="Play" aria-pressed="false"><svg class="go1" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M4 2v14l12-7z"/></svg><svg class="go2" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><path d="M4 3h3.5v12H4zM10.5 3H14v12h-3.5z"/></svg></button></div>
 <div id="mn" class="pop" hidden></div>
@@ -102,12 +105,12 @@ function commit(what){
 }
 function travel(from,to,word){
   if(P.size||!from.length)return;
-  shut();stop();
+  tools=false;shut();stop();
   var e=from.pop(),d=JSON.parse(e.s);to.push({s:base,sel:sel,what:e.what});
   L=d.L;ord=d.ord;tr=d.tr;off=Math.min(off,end());sel=baseSel=e.sel;base=e.s;place();draw();buttons();say(word+': '+e.what);
 }
 // Gesto em curso
-var P=new Map(),mode='',own=null,a=null,b2=null,s0,t0=0,last=-1e9,lx=0,ly=0,lt=0,vx=0,vy=0,d0=1,z0=1,m=null,raf=0,D=null,ghost=null,lp=null,ar=0,g=null,T=null,ht=0,ctl='',tapK='',tapT=0,val=0,rid=0,at=0,gliding=false,scrub=false,on=false,was=0,armed=false,axis='',A=null;
+var P=new Map(),mode='',own=null,a=null,b2=null,s0,t0=0,last=-1e9,lx=0,ly=0,lt=0,vx=0,vy=0,d0=1,z0=1,m=null,raf=0,D=null,ghost=null,lp=null,ar=0,g=null,T=null,ht=0,ctl='',tapK='',tapT=0,val=0,rid=0,at=0,gliding=false,scrub=false,on=false,was=0,tools=false,tipX=0,armed=false,axis='',A=null;
 
 // ---- Layout ----
 function el(p,c,s,t){var d=document.createElement('div');if(c)d.className=c;d.style.cssText=s;if(t)d.textContent=t;p.appendChild(d);return d}
@@ -215,7 +218,7 @@ function draw(){
 }
 function stop(){cancelAnimationFrame(raf);gliding=scrub=false}
 function put(v){x=clamp(v,CL,0);dr.style.transform='translateX('+x+'px)';pl.style.opacity=DW===W&&(x-CL)/(-CL)>.5?0:1}
-function settle(o){open=o;bar();$('mx').setAttribute('aria-pressed',o);dr.style.transition=still?'none':'transform .4s cubic-bezier(.2,.8,.2,1)';put(o?0:CL);say(o?'Mixer open: try the controls, or hold a track':'Mixer closed')}
+function settle(o){open=o;tools=false;bar();$('mx').setAttribute('aria-pressed',o);dr.style.transition=still?'none':'transform .4s cubic-bezier(.2,.8,.2,1)';put(o?0:CL);say(o?'Mixer open: try the controls, or hold a track':'Mixer closed')}
 function pan(dx,dy){if(dx)off=clamp(off-dx/bt(),0,end());if(dy){sy=clamp(sy-dy,0,maxY);dri.style.transform='translateY('+(-sy)+'px)'}draw()}
 function glide(gx,gy){
   if(Math.abs(gx)<60)gx=0;if(Math.abs(gy)<60)gy=0;if(still||(!gx&&!gy))return;
@@ -237,7 +240,7 @@ function play(){
   if(on||P.size)return;
   if(!L.length){say('Nothing to play: Undo brings the clips back');return}
   shut();stop();if(off>=last1())off=0;
-  on=true;was=performance.now();lamp();draw();say('Playing, no sound: clips are locked');requestAnimationFrame(tick);
+  on=true;tools=false;was=performance.now();lamp();draw();say('Playing, no sound: clips are locked');requestAnimationFrame(tick);
 }
 function halt(t){if(!on)return;on=false;lamp();draw();say(t)}
 function lamp(){var b=$('py');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Pause':'Play')}
@@ -265,7 +268,7 @@ function grab(kind){var c=L[sel];mode=kind;D={h:g.h,s:c.s,e:c.e,o:c.o,t:c.t,b:be
 // As duas metades guardam o áudio inteiro (o, n), então o trim recupera o que ficou escondido.
 function can(){var c=L[sel];return !!c&&off>c.s&&off<c.e}
 function slice(){
-  if(!can())return;
+  if(!can()){say('Put the clip under the line first, then slice');return}
   var c=L[sel];L.push({t:c.t,s:off,e:c.e,o:c.o,n:c.n,k:c.k});L[L.length-1].m=c.m;c.e=off;sel=L.length-1;commit('slice');draw();
   say('Sliced at the line: right half selected');
 }
@@ -285,14 +288,16 @@ function twin(){
   say('Copy placed at bar '+(Math.floor(s/4+1e-6)+1));
   if(C+(s-off)*bt()>W-120||C+(s+n-off)*bt()<ST+120)slideTo(s);
 }
+// O menu abre com o Slice, a ação mais comum, na altura horizontal do toque.
+// O menu do clipe só abre com um toque no clipe. Tocar, rolar ou dar zoom na timeline fecha; não volta sozinho.
 function bar(){
-  var c=L&&L[sel],y=c?c.t*RH-sy:0,ok=!!c&&!on&&!P.size&&!gliding&&!open&&!busy()&&y+CH>0&&y<LH;
+  var c=L&&L[sel],y=c?c.t*RH-sy:0,ok=tools&&!!c&&!on&&!P.size&&!gliding&&!open&&!busy()&&y+CH>0&&y<LH;
   var l=c?Math.max(ST,C+(c.s-off)*bt()):0,q=c?Math.min(W,C+(c.e-off)*bt()):0;
   cm.hidden=!(ok&&q>l);if(cm.hidden)return;
-  sl.hidden=!can();$('mu').textContent=c.m?'Unmute':'Mute';
+  sl.setAttribute('aria-disabled',!can());$('mu').setAttribute('aria-pressed',!!c.m);
   var w=cm.offsetWidth,top=y+CH+GAP;
   if(top+MENU>LH-4)top=y-GAP-MENU;
-  cm.style.left=clamp((l+q-w)/2,Math.min(ST+4,W-w-4),W-w-4)+'px';cm.style.top=Y0+clamp(top,4,LH-MENU-4)+'px';
+  cm.style.left=clamp(tipX-sl.offsetLeft-sl.offsetWidth/2,4,W-w-4)+'px';cm.style.top=Y0+clamp(top,4,LH-MENU-4)+'px';
 }
 function shift(c,ns){var k=ns-D.s;c.s=D.s+k;c.e=D.e+k;c.o=D.o+k}
 function apply(p){
@@ -333,7 +338,7 @@ function track(p,n){var dt=n-lt;if(dt>0){vx=.6*(p.x-lx)/dt*1000+.4*vx;vy=.6*(p.y
 function begin(p,n){lx=p.x;ly=p.y;lt=n;vx=vy=0}
 function down(e){
   if(busy()){if(rd.hidden)shut();return}
-  var p=loc(e),n=performance.now();
+  var p=loc(e),n=performance.now();tools=false;
   if(!P.size){
     stop();own=e.pointerId;s0=p;axis='';
     if(p.y>=Y0&&p.x<x+DW){m={x:p.x,b:x};if(open&&p.x<CW&&lane(p)>=0){mode='hold';ctl=zoneOf(p);ht=setTimeout(lift,LIFT)}else mode='side'}
@@ -391,7 +396,7 @@ function up(e){
     if(mode==='hold'){clearTimeout(ht);if(ok)tapCard()}
     else if(mode==='lift')land(ok);
     else if(mode==='rest'){last=t0;say('Zoom stops when you do')}
-    else if(mode==='press'){last=-1e9;if(ok&&g.lock)say('Clips are locked while playing');else if(ok){sel=hit(s0);draw();say(sel<0?'Nothing selected':can()?'Selected: hold to drag, or slice at the line':'Selected: scroll it under the line to slice')}}
+    else if(mode==='press'){last=-1e9;if(ok&&g.lock)say('Clips are locked while playing');else if(ok){sel=hit(s0);tools=sel>=0;tipX=s0.x;draw();say(sel<0?'Nothing selected':can()?'Selected: hold to drag, or slice at the line':'Selected: to slice, put it under the line and tap it')}}
     else if(mode==='scroll'){if(ok&&axis&&fresh)glide(axis==='y'?0:vx,axis==='x'?0:vy)}
     else if(mode==='tracks'){if(ok&&fresh)glide(0,vy)}
     else if(mode==='move'||mode==='trim')drop(ok,p);
@@ -409,13 +414,13 @@ ni.oninput=function(){$('ne').textContent=''};
 ni.onkeydown=function(e){if(e.key==='Enter')save();if(e.key==='Escape')shut()};
 sl.onclick=slice;$('du').onclick=twin;$('mu').onclick=hush;
 $('py').onclick=function(){if(on)halt('Paused');else play()};
-$('ba').onclick=function(){if(P.size)return;shut();stop();off=0;draw();say(on?'Playing from the start':'Back to the start')};
+$('ba').onclick=function(){if(P.size)return;tools=false;shut();stop();off=0;draw();say(on?'Playing from the start':'Back to the start')};
 $('de').onclick=erase;
 $('un').onclick=function(){travel(past,next,'Undone')};
 $('re').onclick=function(){travel(next,past,'Redone')};
 $('mx').onclick=function(){shut();settle(!open)};
 $('sn').onclick=function(){snap=!snap;this.setAttribute('aria-pressed',snap);this.textContent='Snap: '+(snap?'on':'off')};
-$('se').onclick=function(){var was=sp.hidden;shut();sp.hidden=!was;bar()};
+$('se').onclick=function(){tools=false;var was=sp.hidden;shut();sp.hidden=!was;bar()};
 $('sc').onclick=shut;
 $('rs').onclick=function(){if(D||T)return;halt('');shut();stop();seed();sel=-1;off=sy=0;commit('reset');place();draw();say('Everything is back to the start')};
 z.oninput=function(){stop();zm=LO*Math.exp(R*z.value/100);draw()};
