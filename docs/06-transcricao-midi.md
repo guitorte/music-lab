@@ -17,6 +17,21 @@ O código desta parte vive no repo **`guitorte/audio`** (notebooks Colab + módu
   - Com MIDI de referência, calcula o F1 real (mir_eval).
 - Recomendação da época: manter o pipeline atual como modo rápido, trocar o separador por BS-RoFormer SW e comparar o MuScriptor em 2 ou 3 músicas.
 
+## Conversor próprio de voz: `tools/voz_midi.py` (dez. 2026)
+
+Feito do zero, sem IA: mede a altura com pYIN, decide as notas com Viterbi e guarda o que o GAME descarta (força, deslizes, vibrato). Marca as notas duvidosas num CSV. Aceita um segundo medidor de altura (CREPE) em `--segunda-opiniao`.
+
+Regras que fizeram diferença:
+- **Pedaço curto sem ataque de consoante é deslize**, não nota: junta-se ao vizinho.
+- **Sílabas repetidas na mesma altura:** cortar pelo ataque no espectro. No coro, a reverberação esconde a queda de volume.
+- **Escala detectada como desempate** quando a voz fica entre dois semitons.
+
+Teste único (56 s, voz solo e depois coro): 78 notas para 69 sílabas; contagem exata em 5 de 12 frases e a até uma nota em 8 de 12. O Basic Pitch deu 136 notas. Sílaba não é gabarito perfeito (melisma tem mais notas que sílabas) e os parâmetros foram ajustados nesta mesma música. **Falta comparar com o GAME** e com uma referência corrigida à mão.
+
+Limites: uma linha só (coro vira a voz dominante); não estima o andamento (só com a voz, o resultado não passou do acaso), então use `--bpm`.
+
+Ambiente: numa sessão na nuvem, os pesos do GAME (release do GitHub) não baixam; rode-o no Colab ou envie o zip.
+
 ## Montagem: MIDIs por stem → música tocável + texto (REMI)
 
 `music-to-midi/notebooks/Assemble_MIDI_to_REMI.ipynb` + `modules/remi.py` (PRs #32, #34, #36):

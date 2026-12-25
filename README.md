@@ -26,6 +26,7 @@ Um estúdio feito de método: pegar músicas geradas por IA a partir das letras 
 lib/dsp.py             EQ, envelopes, transient shaper, estágio rápido, limiter true-peak
 lib/metrics.py         true peak pós-codec, punch, acentos por semicolcheia, camadas, equilíbrio de stems
 tools/master.py        cadeia de masterização padrão (CLI)
+tools/voz_midi.py      voz isolada → MIDI (notas, força, deslizes) com as dúvidas marcadas
 tools/groove_report.py raio-x de groove/mix de uma pasta de stems vs a referência ao vivo
 tools/arrange/         reescrita de arranjo em MIDI (rw1–rw7, primeira versão, parâmetros por música)
 skills/                skill "mastering-ai-tracks" (instruções compactas para uma sessão de IA)
