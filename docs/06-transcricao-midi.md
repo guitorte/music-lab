@@ -30,6 +30,8 @@ Regras que fizeram diferença:
 
 **Padrão para voz (aprovado pelo autor em dez. 2026):** GAME medium no Colab + `tools/voz_midi.py --game`, entregando a versão expressiva.
 
+A mesma fusão existe no Song Workbench (`guitorte/audio`, `music-to-midi/modules/voice.py`): ao mudar o algoritmo aqui, mude lá. O pacote da célula 9 de lá traz as notas do GAME com decimais, a altura medida, o ritmo (compasso e "um") e a letra; use esses dados em vez de medir de novo.
+
 Teste único (stem de "Happy Xmas", 56 s, voz solo e depois coro, 69 sílabas):
 
 | | Basic Pitch | GAME medium | Próprio | Fusão |
