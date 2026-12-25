@@ -50,6 +50,8 @@ Ambiente: numa sessão na nuvem, os pesos do GAME (release do GitHub) não baixa
 
 ## Partitura: `tools/midi_partitura.py` (dez. 2026)
 
+Com o pacote do Song Workbench: `--ritmo ficha.json --grade 4` (batidas, compasso e "um" vêm de lá; semicolcheias para canto rápido). Pacotes feitos antes de 25/12/2026 15h têm o ritmo antigo: refaça com `rhythm.analyze` do `guitorte/audio`.
+
 CSV do `voz_midi.py` → PDF, MusicXML e um áudio com a partitura tocada no pulso real, com metrônomo.
 
 - **O pulso pede música longa.** Só com 56 s de voz, o andamento não passou do acaso; com os ataques da música inteira (MIDI do GAME, 249 notas), 146 BPM saiu com sinal 0,56 contra 0,28 do acaso. A ferramenta para se o sinal não superar o acaso.

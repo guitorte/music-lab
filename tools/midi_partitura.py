@@ -7,16 +7,22 @@
 O pulso vem dos ataques de `--pulso-de` (quanto mais longo o .mid, mais confiável; sem ele, usa o CSV).
 `--desloc`: posição (s) do trecho dentro desse .mid. A batida 0 é a primeira achada pelo rastreador;
 `--inicio` é a batida do primeiro compasso e define onde cai o "um" (confira com --listar).
-Quantiza em colcheias. PDF via Chromium; precisa de music21 e verovio.
+Com o pacote do Song Workbench, `--ritmo ficha.json` (ou rhythm.json) usa as batidas, o compasso e o "um" de lá
+no lugar de `--pulso-de`, `--compasso` e `--inicio`.
+Quantiza em colcheias, ou em semicolcheias com `--grade 4` (canto rápido). PDF via Chromium; precisa de music21 e verovio.
 """
 import argparse
 import csv
+import json
 import subprocess
 import tempfile
 from pathlib import Path
 
 import mido
 import numpy as np
+
+
+LINHAS_PAG = 15   # sistemas que cabem numa página A4 em pdf()
 
 
 def ataques(path):
@@ -52,15 +58,24 @@ def batidas(on, dur, bpm, tol=.08, lam=60, sig=.035, dt=.01):
     return np.array(b[::-1])
 
 
-def quantiza(ns, b):
-    """(início, duração, midi) em batidas, na grade de colcheias, sem sobreposição."""
-    pos = lambda t: np.interp(t, b, np.arange(len(b)))
-    ini = [round(pos(n[0]) * 2) / 2 for n in ns]
-    for k in range(1, len(ini)): ini[k] = max(ini[k], ini[k - 1] + .5)
+def quantiza(ns, b, g=2):
+    """(início, duração, midi) em batidas, sem sobreposição; `g` partes por batida (2 = colcheia, 4 = semicolcheia).
+
+    Em semicolcheias, a colcheia vizinha ganha os empates: lê-se melhor e o canto não é tão exato."""
+    pos = lambda t: np.interp(t, b, np.arange(len(b))); u = 1 / g
+    def perto(x):
+        c = round(x * 2) / 2
+        return c if g > 2 and abs(x - c) < .16 else round(x * g) / g
+    ini = [perto(pos(n[0])) for n in ns]
+    for k in range(1, len(ini)):
+        if ini[k] <= ini[k - 1]:
+            p = pos(ns[k][0]); ant = ini[k - 2] if k > 1 else -9
+            if g > 2 and ini[k - 1] - u > ant and pos(ns[k - 1][0]) < ini[k - 1] and p < ini[k] + u / 2: ini[k - 1] -= u
+            else: ini[k] = ini[k - 1] + u
     out = []
     for k, n in enumerate(ns):
-        fim = max(ini[k] + .5, round(pos(n[1]) * 2) / 2)
-        if k + 1 < len(ns) and (fim > ini[k + 1] or ini[k + 1] - pos(n[1]) < .6): fim = ini[k + 1]
+        fim = max(ini[k] + u, perto(pos(n[1])))
+        if k + 1 < len(ns) and (fim > ini[k + 1] or ini[k + 1] - pos(n[1]) < (.6 if g == 2 else .4)): fim = ini[k + 1]
         out.append((ini[k], fim - ini[k], n[2]))
     return out
 
@@ -97,9 +112,11 @@ def partitura(q, a, bpm):
     for m in fl.makeMeasures(): p.append(m)
     p.makeTies(inPlace=True); acidentes(p, ks)
     ms = list(p.getElementsByClass("Measure")); ms[0].insert(0, tempo.MetronomeMark(number=round(bpm)))
+    linha = 0
     for k, m in enumerate(ms):
         b0 = a.inicio + k * a.compasso
-        if k and (b0 - a.linhas) % (a.compasso * a.por_linha) == 0: m.insert(0, layout.SystemLayout(isNew=True))
+        if k and (b0 - a.linhas) % (a.compasso * a.por_linha) == 0:
+            linha += 1; m.insert(0, layout.PageLayout(isNew=True) if linha % LINHAS_PAG == 0 else layout.SystemLayout(isNew=True))
         for mk in a.marca or []:
             bt, nome = mk.split("=", 1)
             if float(bt) == b0: m.insert(0, expressions.RehearsalMark(nome))
@@ -149,13 +166,23 @@ def main():
     ap.add_argument("--marca", action="append", help="batida=texto, no início de um compasso")
     ap.add_argument("--titulo", default=""); ap.add_argument("--autor", default=""); ap.add_argument("--voz", type=Path)
     ap.add_argument("--listar", action="store_true"); ap.add_argument("--chrome", default="/opt/pw-browsers/chromium")
+    ap.add_argument("--ritmo", type=Path, help="ficha.json ou rhythm.json do Song Workbench"); ap.add_argument("--grade", type=int, default=2, choices=(2, 4))
     a = ap.parse_args(); a.saida.mkdir(parents=True, exist_ok=True)
     ns = [(float(r["inicio_s"]) + a.desloc, float(r["fim_s"]) + a.desloc, int(r["midi"])) for r in csv.DictReader(open(a.notas))]
     ev = ataques(a.pulso_de) if a.pulso_de else np.array([n[:2] for n in ns]); on, dur = ev[:, 0], ev[:, 1] - ev[:, 0]
+    if a.ritmo:
+        r = json.loads(a.ritmo.read_text()); r = r.get("ritmo", r); b = np.array(r["beats"])
+        if not r["meter"].endswith("/4"): raise SystemExit(f"--ritmo: compasso {r['meter']} ainda não é escrito aqui.")
+        passo = np.median(np.diff(b[-9:])); falta = int(np.ceil(max(0, ns[-1][1] - b[-1]) / passo)) + 1
+        b = np.r_[b, b[-1] + passo * np.arange(1, falta + 1)]   # o rastreador para antes de um final sem bateria
+        a.bpm, a.compasso, a.inicio = r["bpm"], r["per_bar"], r["first"]
+        atraso = np.interp([n[0] for n in ns], b, np.arange(len(b))); atraso = float(np.median((atraso - np.round(atraso * a.grade) / a.grade)))
+        b = b + atraso * 60 / a.bpm; print(f"voz {1000 * atraso * 60 / a.bpm:+.0f} ms em relação às batidas (descontado)")
+        if np.interp(ns[0][0], b, np.arange(len(b))) < a.inicio - .25: a.inicio -= a.compasso   # anacruse
     bpm, s, acaso = (a.bpm, 1, 0) if a.bpm else pulso(on)
     print(f"pulso {bpm:.1f} BPM (sinal {s:.2f}, acaso {acaso:.2f})")
     if s < acaso: raise SystemExit("Pulso indistinguível do acaso: use um .mid mais longo ou --bpm.")
-    b = batidas(on, dur, bpm); q = quantiza(ns, b); pos = [np.interp(n[0], b, np.arange(len(b))) for n in ns]
+    b = b if a.ritmo else batidas(on, dur, bpm); q = quantiza(ns, b, a.grade); pos = [np.interp(n[0], b, np.arange(len(b))) for n in ns]
     er = np.abs([x[0] - p for x, p in zip(q, pos)]); print(f"{len(q)} notas; ajuste médio {er.mean():.2f} de tempo, máximo {er.max():.2f}")
     if a.listar:
         for x in q: print(x)

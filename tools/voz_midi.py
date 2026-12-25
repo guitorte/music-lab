@@ -230,6 +230,16 @@ def sintetiza(ns, m, af, dur, fs):
     return y[:int(dur * fs)]
 
 
+def oitavas(m, outra, ext):
+    """O pYIN confunde um 2º harmônico forte com a nota: onde GAME e segunda opinião concordam a uma oitava, vale a deles."""
+    m = m.copy()
+    for a, b, p in ext:
+        s = slice(max(0, int(round(a / DT))), max(0, int(round(b / DT)))); d = m[s] - outra[s]
+        erro = (np.abs(np.abs(d) - 12) < 1) & (np.abs(outra[s] - p) < 1.5)
+        m[s] = np.where(erro, m[s] - 12 * np.sign(d), m[s])
+    return m
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("audio", type=Path); ap.add_argument("-o", "--saida", type=Path, default=Path("."))
@@ -247,6 +257,7 @@ def main():
         print(f"GAME: trecho começa em {d:.2f} s do .mid" + (f" ({pt:.0%} da voz coincide)" if pt is not None else ""))
         if pt is not None and pt < 0.5: raise SystemExit("O .mid não parece ser desta voz.")
         ext = [(x - d, y - d, p) for x, y, p in ext if y > d and x - d < len(m) * DT]
+    if ext and outra is not None: m = oitavas(m, outra, ext)
     ns, af, esc = notas(m, db, atq, outra, ext); base = a.saida / a.audio.stem
     escreve_mid(f"{base}_limpo.mid", ns, m, af, a.bpm, False)
     escreve_mid(f"{base}_expressivo.mid", ns, m, af, a.bpm, True)
