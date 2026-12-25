@@ -7,4 +7,6 @@ numba
 mido
 pretty_midi
 faster-whisper
+music21
+verovio
 # sistema: ffmpeg, fluidsynth, fluid-soundfont-gm

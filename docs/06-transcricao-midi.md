@@ -46,6 +46,14 @@ Limites: uma linha só (coro vira a voz dominante); não estima o andamento (só
 
 Ambiente: numa sessão na nuvem, os pesos do GAME (release do GitHub) não baixam; rode-o no Colab ou envie o zip.
 
+## Partitura: `tools/midi_partitura.py` (dez. 2026)
+
+CSV do `voz_midi.py` → PDF, MusicXML e um áudio com a partitura tocada no pulso real, com metrônomo.
+
+- **O pulso pede música longa.** Só com 56 s de voz, o andamento não passou do acaso; com os ataques da música inteira (MIDI do GAME, 249 notas), 146 BPM saiu com sinal 0,56 contra 0,28 do acaso. A ferramenta para se o sinal não superar o acaso.
+- **O compasso e o "um" são decisão, não medida automática.** Em "Happy Xmas", as frases se repetem a cada 12 tempos (4 compassos de 3/4) e o apoio final dos versos cai sempre no mesmo ponto; ali foi posta a barra. Use `--listar` para achar esse ponto.
+- Quantiza em colcheias (ajuste médio de 0,05 de tempo nesse teste). Precisa de `music21`, `verovio` e Chromium.
+
 ## Montagem: MIDIs por stem → música tocável + texto (REMI)
 
 `music-to-midi/notebooks/Assemble_MIDI_to_REMI.ipynb` + `modules/remi.py` (PRs #32, #34, #36):
