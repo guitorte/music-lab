@@ -23,7 +23,7 @@ Registro de decisões por faixa: o que foi pedido, o que foi feito, com que núm
 | **Mente (arranjo reescrito)** | reescrever o MIDI inteiro e renderizar com o stem vocal + noção de master | ver `05-reescrita-de-arranjo.md` | −12 LUFS, `.mid` com 8 trilhas | `rw*` |
 | **Mente (arranjo v2)** | "muito flat": versos intimistas, pré que acelera, refrão que explode e troca a levada | três levadas, transições, breques na quebra de linha da letra, sopros, solo de sax, automação da voz; ver `docs/musicas/mente.md` | −12 LUFS, refrão +4,6 LU sobre o verso | `tools/arrange/v2/` |
 | **John Cage, 4'33" (Remaster Suno, Sutil)** | vídeo do "cover"; depois comparar com a gravação de Berlim (BPhil/Petrenko, 31.10.2020); relatório e página | vídeos 16:9 e 9:16; análise contra o original (envelope por banda, LUFS, espectrograma, eventos); página-exposição em `web/433/` | silêncio +13,3 LU, aplausos +7,3 LU; áudio de escuta no repo por pedido do autor (removível) | `arquivo/scripts-sessao-2026-12/cage-*` |
-| **Happy Xmas (stem de voz, teste)** | testar um conversor próprio de voz para MIDI | `tools/voz_midi.py`: pYIN + Viterbi, deslizes em pitch bend, dúvidas marcadas; ver `06-transcricao-midi.md` | 78 notas, 16 com dúvida; aguardando o ouvido do autor | `tools/voz_midi.py` |
+| **Happy Xmas (stem de voz, teste)** | testar um conversor próprio de voz para MIDI | `tools/voz_midi.py`: pYIN + Viterbi, deslizes em pitch bend, dúvidas marcadas; ver `06-transcricao-midi.md` | empate com o GAME medium (15 × 15 de erro contra as sílabas); a fusão dos dois ficou em 13, com 5 notas fora da escala contra 13 do GAME; aguardando o ouvido do autor | `tools/voz_midi.py` |
 
 Da conversa "Transcrição MIDI" (detalhes em `06-transcricao-midi.md`):
 

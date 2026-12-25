@@ -26,7 +26,19 @@ Regras que fizeram diferença:
 - **Sílabas repetidas na mesma altura:** cortar pelo ataque no espectro. No coro, a reverberação esconde a queda de volume.
 - **Escala detectada como desempate** quando a voz fica entre dois semitons.
 
-Teste único (56 s, voz solo e depois coro): 78 notas para 69 sílabas; contagem exata em 5 de 12 frases e a até uma nota em 8 de 12. O Basic Pitch deu 136 notas. Sílaba não é gabarito perfeito (melisma tem mais notas que sílabas) e os parâmetros foram ajustados nesta mesma música. **Falta comparar com o GAME** e com uma referência corrigida à mão.
+**Com `--game arquivo.mid`** (saída do GAME para a mesma voz), os cortes entre notas são os do GAME; altura, força e deslizes são medidos aqui. Aceita o .mid da música inteira com o áudio de um trecho.
+
+Teste único (stem de "Happy Xmas", 56 s, voz solo e depois coro, 69 sílabas):
+
+| | Basic Pitch | GAME medium | Próprio | Fusão |
+|---|---|---|---|---|
+| Notas | 136 | 80 | 78 | 78 |
+| Erro contra as sílabas, somado por frase | 67 | 15 | 15 | 13 |
+| Notas fora da escala | — | 13 | 6 | 5 |
+| Tempo a até 1 semitom do CREPE | — | 95% | 98% | 96% |
+
+- O GAME separa melhor as sílabas repetidas, até no coro; o próprio acerta mais a altura. Em geral o GAME sai da escala quando a voz fica entre dois semitons, porque arredonda sem olhar o tom.
+- Ressalvas: uma música só, com regras ajustadas nela; sílaba não é gabarito perfeito; nota fora da escala pode ser intenção do cantor. Falta uma referência corrigida à mão.
 
 Limites: uma linha só (coro vira a voz dominante); não estima o andamento (só com a voz, o resultado não passou do acaso), então use `--bpm`.
 

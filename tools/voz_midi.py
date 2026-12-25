@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Voz isolada -> MIDI, sem IA: mede a altura (pYIN), decide as notas (Viterbi) e guarda a expressão.
 
-    python tools/voz_midi.py vocal.wav -o saida/ [--segunda-opiniao f0.npz] [--bpm 120]
+    python tools/voz_midi.py vocal.wav -o saida/ [--game game.mid] [--segunda-opiniao f0.npz] [--bpm 120]
 
 Escreve em saida/:
   <nome>_limpo.mid       notas + força (sem pitch bend; use este para arranjo e quantização)
   <nome>_expressivo.mid  o mesmo, com deslizes e vibrato em pitch bend (±2 semitons)
   <nome>_notas.csv       início, fim, altura com cents, força e o motivo de cada dúvida
   <nome>_conferir.wav    voz na esquerda, MIDI expressivo na direita (nível igualado)
+
+`--game`: .mid do GAME (OpenVPI) para a mesma voz. Os cortes entre notas passam a ser os dele; altura,
+força e deslizes continuam medidos aqui. Se o .mid for da música inteira e o áudio um trecho, o
+deslocamento é achado sozinho (ou informe `--desloc`, em s: posição do trecho dentro do .mid).
 
 `--segunda-opiniao`: .npz com `f` (Hz) e `dt` (s) de outro medidor de altura (ex.: CREPE).
 As notas em que os dois discordam saem marcadas.
@@ -121,13 +125,58 @@ def junta_deslizes(ts, atq):
     return ts
 
 
-def notas(m, db, atq, outra=None):
+def le_mid(path):
+    t, on, ns = 0, {}, []
+    for e in mido.MidiFile(path):
+        t += e.time
+        if e.type == "note_on" and e.velocity: on[e.note] = t
+        elif e.type in ("note_on", "note_off") and e.note in on: ns.append((on.pop(e.note), t, e.note))
+    return sorted(ns)
+
+
+def acha_desloc(ns, m):
+    """Deslocamento (s) em que as notas do .mid mais coincidem com a altura medida."""
+    fim = max(n[1] for n in ns); roll = np.full(int(fim / DT) + 2, np.nan)
+    for a, b, p in ns: roll[int(a / DT):int(b / DT)] = p
+    K = range(-int(0.5 / DT), max(1, len(roll) - len(m) // 2)); idx = np.flatnonzero(~np.isnan(m)); pts = []
+    for k in K:
+        q = idx + k; q_ok = (q >= 0) & (q < len(roll))
+        pts.append(np.sum(np.abs(roll[q[q_ok]] - m[idx[q_ok]]) < 0.6))
+    k = int(np.argmax(pts)); return K[k] * DT, pts[k] / len(idx)
+
+
+def funde(ext, m, af, ts, atq, esc):
+    """Cortes do GAME + mudanças claras de altura que só nós vimos; altura decidida pela nossa medida."""
+    segs = []
+    for a, b, p in ext:
+        i, j = max(0, int(round(a / DT))), min(len(m), int(round(b / DT)))
+        if j - i < 3: continue
+        g = int(SILABA / DT)
+        c = [y[0] for x, y in zip(ts[:-1], ts[1:]) if x[2] != y[2] and y[0] - x[1] <= 3 and i + g <= y[0] <= j - g]
+        lim = [i, *c, j]; segs += [(x, y, p) for x, y in zip(lim[:-1], lim[1:])]
+    segs = junta_deslizes(segs, atq); out = []; dele = []
+    for i, j, p in segs:
+        k = min(3, (j - i) // 5); v = m[i + k:j - k]; v = v[~np.isnan(v)] - af
+        if len(v) >= 4:
+            P = np.arange(int(np.median(v)) - 2, int(np.median(v)) + 4)
+            c = [np.minimum(0.5 * ((v - q) / SIGMA) ** 2, TETO).mean() + (0 if q % 12 in esc else FORA_DO_TOM) for q in P]
+            q = int(P[int(np.argmin(c))])
+            if q % 12 not in esc and p % 12 in esc and abs(p - q) == 1: q = p  # desempate a favor do GAME
+            out.append((i, j, q))
+        else: out.append((i, j, p))
+        dele.append(p)
+    return out, dele
+
+
+def notas(m, db, atq, outra=None, ext=None):
     af = afinacao(m); esc = escala(viterbi(m - af, db)); q = viterbi(m - af, db, esc); saida = []
     lim = np.r_[0, np.flatnonzero(np.diff(q)) + 1, len(q)]
     ts = [(i, j, int(q[a])) for a, b in zip(lim[:-1], lim[1:]) if q[a] >= 0 for i, j in separa(db, atq, a, b)]
-    ts = junta_deslizes(ts, atq); nivel = [np.percentile(db[i:j], 90) for i, j, _ in ts]
+    ts = junta_deslizes(ts, atq); dele = [None] * len(ts)
+    if ext: ts, dele = funde(ext, m, af, ts, atq, esc)
+    nivel = [np.percentile(db[i:j], 90) for i, j, _ in ts]
     ref = np.percentile(nivel, [5, 95])
-    for (i, j, p), niv in zip(ts, nivel):
+    for (i, j, p), niv, pg in zip(ts, nivel, dele):
         v = m[i:j]; v = v[~np.isnan(v)] - af
         if (j - i) * DT < MIN_NOTA or len(v) < 4: continue
         perto = v[np.abs(v - p) < 1]; alt = float(np.median(perto if len(perto) >= 4 else v))
@@ -135,6 +184,7 @@ def notas(m, db, atq, outra=None):
         por = []
         if (j - i) * DT < 0.10: por.append("muito curta")
         if p % 12 not in esc: por.append("fora do tom")
+        if pg is not None and pg != p: por.append(f"GAME ouviu {librosa.midi_to_note(pg, unicode=False)}")
         if abs(alt - p) > 0.35: por.append("entre dois semitons")
         if len(v) < 0.5 * (j - i): por.append("altura mal definida")
         if outra is not None:
@@ -184,13 +234,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("audio", type=Path); ap.add_argument("-o", "--saida", type=Path, default=Path("."))
     ap.add_argument("--segunda-opiniao", type=Path); ap.add_argument("--bpm", type=float, default=120)
+    ap.add_argument("--game", type=Path); ap.add_argument("--desloc", type=float)
     a = ap.parse_args(); a.saida.mkdir(parents=True, exist_ok=True)
     z, fs = sf.read(a.audio, always_2d=True); mono = z.mean(1)
     m, db, atq = medir(librosa.resample(mono, orig_sr=fs, target_sr=SR)); outra = None
     if a.segunda_opiniao:
         o = np.load(a.segunda_opiniao); to = np.arange(len(o["f"])) * float(o["dt"])
         outra = librosa.hz_to_midi(np.interp(np.arange(len(m)) * DT, to, o["f"]))
-    ns, af, esc = notas(m, db, atq, outra); base = a.saida / a.audio.stem
+    ext = None
+    if a.game:
+        ext = le_mid(a.game); d, pt = (a.desloc, None) if a.desloc is not None else acha_desloc(ext, m)
+        print(f"GAME: trecho começa em {d:.2f} s do .mid" + (f" ({pt:.0%} da voz coincide)" if pt is not None else ""))
+        if pt is not None and pt < 0.5: raise SystemExit("O .mid não parece ser desta voz.")
+        ext = [(x - d, y - d, p) for x, y, p in ext if y > d and x - d < len(m) * DT]
+    ns, af, esc = notas(m, db, atq, outra, ext); base = a.saida / a.audio.stem
     escreve_mid(f"{base}_limpo.mid", ns, m, af, a.bpm, False)
     escreve_mid(f"{base}_expressivo.mid", ns, m, af, a.bpm, True)
     with open(f"{base}_notas.csv", "w", newline="") as h:
