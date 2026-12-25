@@ -28,6 +28,8 @@ Regras que fizeram diferença:
 
 **Com `--game arquivo.mid`** (saída do GAME para a mesma voz), os cortes entre notas são os do GAME; altura, força e deslizes são medidos aqui. Aceita o .mid da música inteira com o áudio de um trecho.
 
+**Padrão para voz (aprovado pelo autor em dez. 2026):** GAME medium no Colab + `tools/voz_midi.py --game`, entregando a versão expressiva.
+
 Teste único (stem de "Happy Xmas", 56 s, voz solo e depois coro, 69 sílabas):
 
 | | Basic Pitch | GAME medium | Próprio | Fusão |
