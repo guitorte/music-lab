@@ -50,7 +50,9 @@ Ambiente: numa sessão na nuvem, os pesos do GAME (release do GitHub) não baixa
 
 ## Partitura: `tools/midi_partitura.py` (dez. 2026)
 
-Com o pacote do Song Workbench: `--ritmo ficha.json --grade 4` (batidas, compasso e "um" vêm de lá; semicolcheias para canto rápido). Pacotes feitos antes de 25/12/2026 15h têm o ritmo antigo: refaça com `rhythm.analyze` do `guitorte/audio`.
+**O método completo, com as decisões e a avaliação, está em `09-metodo-da-partitura.md`.** Aqui ficam as notas do primeiro teste.
+
+Com o pacote do Song Workbench: `--ritmo ficha.json --grade 4` (batidas, compasso e "um" vêm de lá; semicolcheias para canto rápido). Pacotes feitos antes de 25/12/2026 15h têm o ritmo antigo: `tools/pacote_workbench.py` refaz isso sozinho.
 
 CSV do `voz_midi.py` → PDF, MusicXML e um áudio com a partitura tocada no pulso real, com metrônomo.
 

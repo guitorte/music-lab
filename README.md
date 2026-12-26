@@ -27,6 +27,8 @@ lib/dsp.py             EQ, envelopes, transient shaper, estágio rápido, limite
 lib/metrics.py         true peak pós-codec, punch, acentos por semicolcheia, camadas, equilíbrio de stems
 tools/master.py        cadeia de masterização padrão (CLI)
 tools/voz_midi.py      voz isolada → MIDI (notas, força, deslizes) com as dúvidas marcadas
+tools/pacote_workbench.py pacote do Song Workbench → partitura, MIDIs, MP3 e avaliação (método em docs/09)
+tools/avalia_voz.py    provas cruzadas da transcrição da voz e do ritmo
 tools/midi_partitura.py notas da voz → partitura (PDF + MusicXML) e áudio de conferência com metrônomo
 tools/groove_report.py raio-x de groove/mix de uma pasta de stems vs a referência ao vivo
 tools/arrange/         reescrita de arranjo em MIDI (rw1–rw7, primeira versão, parâmetros por música)
